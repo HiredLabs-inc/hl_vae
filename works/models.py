@@ -1,4 +1,15 @@
 from django.db import models
+from django.contrib.auth.models import User
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, max_length=200, on_delete=models.CASCADE)
+
+    class Meta:
+        ordering = ["user"]
+
+    def __str__(self):
+        return f"{self.user}"
 
 
 class WorkType(models.Model):
@@ -61,6 +72,7 @@ class Topic(models.Model):
 
 class Author(models.Model):
     name = models.CharField(max_length=120)
+    author = models.ForeignKey(Profile, on_delete=models.CASCADE)
 
     class Meta:
         ordering = ["name"]
