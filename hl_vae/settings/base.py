@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",  # must come before staticfiles (DES-006)
     "django.contrib.staticfiles",
     "works.apps.WorksConfig",
+    "accounts.apps.AccountsConfig",
 ]
 
 MIDDLEWARE = [

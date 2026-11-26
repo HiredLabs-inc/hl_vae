@@ -23,7 +23,7 @@ from works import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("accounts/", include("django.contrib.auth.urls")),
+    path("accounts/", include("accounts.urls", namespace="accounts")),
     path("", views.home_view, name="index"),
     path("about/", views.about_view, name="about"),
     path("works/", views.works_view, name="works"),
