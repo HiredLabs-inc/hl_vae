@@ -1,6 +1,9 @@
 """DES-011: dimension tables."""
 
+from django.contrib.auth.models import User
 from django.test import TestCase
+
+from accounts.models import Profile
 
 from .models import (
     Author,
@@ -31,21 +34,21 @@ class DimensionTableStrTests(TestCase):
         self.assertEqual(str(topic), f"Engineering , Civil Engineering , #{topic.id}")
 
 
+def make_author(username="ada"):
+    user = User.objects.create_user(username=username)
+    return Author.objects.create(name=Profile.objects.create(user=user))
+
+
 class AuthorWorkTests(TestCase):
     def test_author_str(self):
-        author = Author.objects.create(name="Ada Lovelace")
-        self.assertEqual(str(author), "Ada Lovelace")
+        self.assertEqual(str(make_author()), "ada")
 
     def test_work_str(self):
-        work = Work.objects.create(
-            title="On Engines", author=Author.objects.create(name="Ada Lovelace")
-        )
+        work = Work.objects.create(title="On Engines", author=make_author())
         self.assertEqual(str(work), "Title: On Engines")
 
     def test_work_defaults(self):
-        work = Work.objects.create(
-            title="Draft", author=Author.objects.create(name="Ada Lovelace")
-        )
+        work = Work.objects.create(title="Draft", author=make_author())
         self.assertIs(work.is_published, False)
         self.assertIs(work.is_approved, False)
         self.assertEqual(work.link, "")
