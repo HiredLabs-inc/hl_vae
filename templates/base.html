@@ -18,6 +18,10 @@
       <a class="brand" href="{% url 'reviewer' %}">Review |</a>
       <a class="brand" href="{% url 'accounts:signup' %}">Sign Up |</a>
       <a class="brand" href="{% url 'accounts:login' %}">Log In</a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sign Out</button>
+      </form>      
     </div>
   </header>
 
