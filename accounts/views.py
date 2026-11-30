@@ -8,18 +8,18 @@ from .forms import UserRegistrationForm, UserPasswordChangeForm, UserPasswordRes
 from .models import Profile
 
 
-def register(request):
+def signup(request):
     if request.method == 'POST':
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
             form.save()
 
-            return redirect('login')
+            return redirect('home')
 
     else:
         form = UserRegistrationForm()
-    context = {'form': form}
-    return render(request, 'accounts/register.html', context)
+    context = {'signup_form': form}
+    return render(request, 'registration/signup.html', context)
 
 
 @login_required
