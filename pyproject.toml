@@ -41,10 +41,10 @@ include = ["hl_vae*", "works*"]
 DJANGO_SETTINGS_MODULE = "hl_vae.settings.test"
 python_files = ["tests.py", "test_*.py"]
 addopts = "--strict-markers"
-testpaths = ["works", "hl_vae"]
+testpaths = ["works", "hl_vae", "accounts"]
 
 [tool.coverage.run]
-source = ["hl_vae", "works"]
+source = ["hl_vae", "works", "accounts"]
 omit = ["*/migrations/*", "hl_vae/asgi.py", "hl_vae/wsgi.py"]
 
 [tool.ruff]
