@@ -24,7 +24,7 @@ from works import views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls", namespace="accounts")),
-    path("", views.home_view, name="index"),
+    path("", views.home_view, name="home"),
     path("about/", views.about_view, name="about"),
     path("works/", views.works_view, name="works"),
     path("submit_a_work/", views.submit_a_work_view, name="submit_a_work"),
