@@ -1,5 +1,9 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm, PasswordResetForm
+from django.contrib.auth.forms import (
+    PasswordChangeForm,
+    PasswordResetForm,
+    UserCreationForm,
+)
 from django.contrib.auth.models import User
 
 
@@ -11,22 +15,22 @@ class UserRegistrationForm(UserCreationForm):
     class Meta:
         model = User
         fields = [
-            'username',
-            'first_name',
-            'last_name',
-            'email',
-            'password1',
-            'password2',
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "password1",
+            "password2",
         ]
 
 
 class UserPasswordChangeForm(PasswordChangeForm):
     class Meta:
         model = User
-        fields = ['password1', 'password2']
+        fields = ["password1", "password2"]
 
 
 class UserPasswordResetForm(PasswordResetForm):
     class Meta:
         model = User
-        fields = ['email']
+        fields = ["email"]
