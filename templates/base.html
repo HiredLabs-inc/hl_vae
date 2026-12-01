@@ -11,11 +11,17 @@
 <body>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="{% url 'index' %}">Veteran Academic Exchange |</a>
+      <a class="brand" href="{% url 'home' %}">Veteran Academic Exchange |</a>
       <a class="brand" href="{% url 'about' %}">About |</a>
       <a class="brand" href="{% url 'works' %}">Works |</a>
       <a class="brand" href="{% url 'submit_a_work' %}">Submit A Work |</a>
-      <a class="brand" href="{% url 'reviewer' %}">Review</a>
+      <a class="brand" href="{% url 'reviewer' %}">Review |</a>
+      <a class="brand" href="{% url 'accounts:signup' %}">Sign Up |</a>
+      <a class="brand" href="{% url 'accounts:login' %}">Log In</a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sign Out</button>
+      </form>      
     </div>
   </header>
 

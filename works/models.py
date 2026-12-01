@@ -1,5 +1,7 @@
 from django.db import models
 
+from accounts.models import Profile
+
 
 class WorkType(models.Model):
     name = models.CharField(max_length=120, unique=True)
@@ -60,7 +62,7 @@ class Topic(models.Model):
 
 
 class Author(models.Model):
-    name = models.CharField(max_length=120)
+    name = models.ForeignKey(Profile, on_delete=models.CASCADE)
 
     class Meta:
         ordering = ["name"]
