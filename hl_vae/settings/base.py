@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",  # must come before staticfiles (DES-006)
     "django.contrib.staticfiles",
     "works.apps.WorksConfig",
+    "accounts.apps.AccountsConfig",
 ]
 
 MIDDLEWARE = [
@@ -127,6 +128,10 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+LOGIN_REDIRECT_URL = "home"
+LOGIN_URL = "accounts:login"
+LOGOUT_REDIRECT_URL = "home"
 
 STORAGES = {
     "default": {

@@ -10,14 +10,14 @@ ASSETS = ["vae/css/site.css", "vae/js/site.js"]
 
 class HomeViewTests(SimpleTestCase):
     def test_home_uses_base_template(self):
-        response = self.client.get(reverse("index"))
+        response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "index.html")
         self.assertTemplateUsed(response, "base.html")
 
     def test_assets_linked_and_found(self):
-        response = self.client.get(reverse("index"))
+        response = self.client.get(reverse("home"))
 
         for asset in ASSETS:
             with self.subTest(asset=asset):

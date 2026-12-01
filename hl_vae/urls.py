@@ -18,13 +18,14 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from works import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", views.home_view, name="index"),
+    path("accounts/", include("accounts.urls", namespace="accounts")),
+    path("", views.home_view, name="home"),
     path("about/", views.about_view, name="about"),
     path("works/", views.works_view, name="works"),
     path("submit_a_work/", views.submit_a_work_view, name="submit_a_work"),
