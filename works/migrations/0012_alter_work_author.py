@@ -5,15 +5,16 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('works', '0011_remove_author_author_alter_author_name_and_more'),
+        ("works", "0011_remove_author_author_alter_author_name_and_more"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='work',
-            name='author',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='works.author'),
+            model_name="work",
+            name="author",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="works.author"
+            ),
         ),
     ]
