@@ -4,6 +4,7 @@ from django.db import models
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
+    is_reviewer = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["user"]
