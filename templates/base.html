@@ -14,14 +14,23 @@
       <a class="brand" href="{% url 'home' %}">Veteran Academic Exchange |</a>
       <a class="brand" href="{% url 'about' %}">About |</a>
       <a class="brand" href="{% url 'works' %}">Works |</a>
-      <a class="brand" href="{% url 'submit_a_work' %}">Submit A Work |</a>
-      <a class="brand" href="{% url 'reviewer' %}">Review |</a>
-      <a class="brand" href="{% url 'accounts:signup' %}">Sign Up |</a>
-      <a class="brand" href="{% url 'accounts:login' %}">Log In</a>
-      <form method="post" action="{% url 'accounts:logout' %}">
+
+      {% if user.is_authenticated %}
+        <a class="brand" href="{% url 'submit_a_work' %}">Submit A Work |</a>
+      {% endif %}
+      {% if perms.is_reviewer %}
+        <a class="brand" href="{% url 'reviewer' %}">Review |</a>
+      {% endif %}
+      {% if not user.is_authenticated %}
+        <a class="brand" href="{% url 'accounts:signup' %}">Sign Up |</a>
+        <a class="brand" href="{% url 'accounts:login' %}">Log In</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
         <button type="submit">Sign Out</button>
-      </form>      
+        </form>
+      {% endif %}      
     </div>
   </header>
 
