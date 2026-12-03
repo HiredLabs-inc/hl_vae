@@ -50,6 +50,9 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "works.apps.WorksConfig",
     "accounts.apps.AccountsConfig",
+    # DES-012. Listed after accounts, so templates in accounts win over allauth's.
+    "allauth",
+    "allauth.account",
 ]
 
 MIDDLEWARE = [
@@ -61,6 +64,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "hl_vae.urls"
@@ -75,6 +79,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "accounts.context_processors.profile_banner",
             ],
         },
     },
@@ -130,8 +135,43 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 LOGIN_REDIRECT_URL = "home"
-LOGIN_URL = "accounts:login"
+LOGIN_URL = "account_login"
 LOGOUT_REDIRECT_URL = "home"
+
+
+# Accounts: django-allauth (DES-012). The email address is the username; the
+# adapter keeps them in step. Signup is accounts.signup (email link first, then
+# password); allauth's own signup is closed in the adapter.
+# Turnstile keys (TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY) are set in dev.py,
+# test.py and cloud.py, not here (DES-003).
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",  # admin login by username
+    "allauth.account.auth_backends.AuthenticationBackend",  # login by email
+]
+
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]  # unused: signup is ours
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # every user is created verified anyway
+ACCOUNT_PREVENT_ENUMERATION = True
+ACCOUNT_LOGIN_ON_PASSWORD_RESET = True
+ACCOUNT_LOGIN_BY_CODE_ENABLED = True
+ACCOUNT_SESSION_REMEMBER = None  # show a "Remember me" checkbox
+ACCOUNT_LOGOUT_ON_GET = False
+ACCOUNT_EMAIL_NOTIFICATIONS = True  # e.g. "your password was changed"
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Veteran Academic Exchange] "
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"  # dev.py overrides it to http
+ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
+ACCOUNT_RATE_LIMITS = {
+    # accounts.signup: the email form per IP is allauth's "signup" (20/m/ip);
+    # emails to one address, first send and resends together:
+    "signup_email": "5/h/key",
+}
+ACCOUNT_FORMS = {
+    "reset_password": "accounts.forms.BotCheckedResetPasswordForm",
+    "request_login_code": "accounts.forms.BotCheckedRequestLoginCodeForm",
+}
 
 STORAGES = {
     "default": {

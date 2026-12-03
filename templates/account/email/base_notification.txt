@@ -1,0 +1,4 @@
+{% extends "account/email/base_message.txt" %}
+{% block content %}{% autoescape off %}{% block notification_message %}{% endblock notification_message %}
+
+If this wasn't you, reset your password straight away and write to info@hiredlabs.org.{% endautoescape %}{% endblock content %}

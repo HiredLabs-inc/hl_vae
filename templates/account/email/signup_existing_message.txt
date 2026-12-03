@@ -1,0 +1,10 @@
+{% extends "account/email/base_message.txt" %}
+{% block content %}{% autoescape off %}Someone (hopefully you) asked to sign up to Veteran Academic Exchange with this email address, but it already has an account.
+
+Log in here:
+{{ login_url }}
+
+Forgot your password? Reset it here:
+{{ reset_url }}
+
+If this wasn't you, you can ignore this email.{% endautoescape %}{% endblock content %}
