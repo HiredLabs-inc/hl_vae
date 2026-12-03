@@ -73,12 +73,14 @@ class Author(models.Model):
 
 class Work(models.Model):
     title = models.CharField(max_length=200)
-    link = models.URLField("", max_length=200, unique=True, blank=True, default="")
+    link = models.URLField(
+        "URL Link", max_length=200, unique=True, blank=True, null=True
+    )
     file = models.FileField(
-        (""), upload_to="uploads/", max_length=200, blank=True, default=""
+        ("Upload File"), upload_to="uploads/", max_length=200, blank=True, null=True
     )
     published_date = models.DateField(null=True, blank=True)
-    revised_date = models.DateField(null=True, blank=True)
+    revised_date = models.DateField("Last Revised Date", null=True, blank=True)
     is_published = models.BooleanField(
         default=False
     )  # published in external publication
