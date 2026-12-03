@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from .forms import WorkForm
 
 
 # Create your views here.
@@ -19,7 +20,9 @@ def works_view(request):
 
 
 def submit_a_work_view(request):
-    return render(request, "submit_a_work.html")
+    context = {}
+    context['form'] = WorkForm()
+    return render(request, "submit_a_work.html", context)
 
 
 def reviewer_view(request):

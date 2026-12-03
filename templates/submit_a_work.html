@@ -3,6 +3,28 @@
 {% block content %}
 <section class="hero">
   <h1>Submit A Work</h1>
+  <h3>Veteran Academic Work Submittal Form</h3>
+
+  <form action="" method="POST">
+    {% csrf_token %}
+    {% for field in form %}
+      <div>
+        <p>
+            {{ field.label }}: <br> {{ field }}
+        </p>
+
+        {% for error in field.errors %}
+          <small style="color: red">{{ error }}</small>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <button type="submit">Submit</button>
+    <button type="reset">Reset</button>
+    <a href="{% url 'home' %}">Cancel</a>
+  
+  </form>
+
   <p>Placeholder tagline. Replace when copy is ready.</p>
 </section>
 {% endblock %}
