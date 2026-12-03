@@ -16,7 +16,7 @@ infrastructure task, or refactor gets a row here. Bugs are tracked separately in
 
 **Conventions**
 
-- **IDs:** `DES-001`, `DES-002`, … — sequential, never reused. Next free ID: **DES-015**.
+- **IDs:** `DES-001`, `DES-002`, … — sequential, never reused. Next free ID: **DES-016**.
 - **File names:** `<ID>-<kebab-slug>.md`, e.g. `designed/DES-002-settings-split.md`.
 - **Promoting an idea:** copy [`templates/design-template.md`](templates/design-template.md)
   into `designed/`, fill it in, and link it from the row (moving the row to *Designed*).
@@ -94,3 +94,4 @@ DES-006 (done) ─► DES-010 (done)
 | DES-012 | Signup, login and logout modernization (email as username, Turnstile, email verification, password reset; optional profile) | Accounts | [doc](designed/DES-012-signup-login-modernization.md) | 2026-12-03 | Designed |
 | DES-013 | Profile design: which fields, what makes a profile complete | Accounts | | 2026-12-03 | Idea |
 | DES-014 | Change account email address | Accounts | | 2026-12-03 | Idea |
+| DES-015 | Automate the coding boot camp confirmation process (replace the manual Google Docs/Sheets/Forms steps: send the commitment form and pre- and post-course surveys, enrollment confirmations, pre-course information as the start date approaches, and scheduled reminder and countdown emails to keep applicants warm between signup and course start) | Boot camp | | 2026-12-03 | Idea |
