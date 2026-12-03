@@ -91,6 +91,6 @@ DES-006 (done) ─► DES-010 (done)
 | DES-009 | Custom domain: veteranacademicexchange.org | Infrastructure | | 2026-11-08 | Idea |
 | DES-010 | Frontend foundation and home page | Frontend | [doc](archive/DES-010-frontend-foundation-and-home-page.md) | 2026-11-16 | Done |
 | DES-011 | Dimension tables (work types, institutions, subjects, disciplines, topics, publications) | Works | [doc](archive/DES-011-dimension-tables.md) | 2026-11-18 | Done |
-| DES-012 | Signup, login and logout modernization (email as username, Turnstile, email verification, password reset; optional profile) | Accounts | [doc](designed/DES-012-signup-login-modernization.md) | 2026-12-03 | Designed |
+| DES-012 | Signup, login and logout modernization (email as username, Turnstile, email verification, password reset; optional profile) | Accounts | [doc](active/DES-012-signup-login-modernization.md) | 2026-12-03 | In Progress |
 | DES-013 | Profile design: which fields, what makes a profile complete | Accounts | | 2026-12-03 | Idea |
 | DES-014 | Change account email address | Accounts | | 2026-12-03 | Idea |
