@@ -30,3 +30,11 @@ DATABASES = {
 }
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "http"
+
+# Cloudflare Turnstile (DES-012). The defaults are Cloudflare's test keys, which
+# always pass. Set real ones in .env to try the widget against Cloudflare.
+TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY", default="1x00000000000000000000AA")
+TURNSTILE_SECRET_KEY = env(
+    "TURNSTILE_SECRET_KEY", default="1x0000000000000000000000000000000AA"
+)

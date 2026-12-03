@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Check your email · Veteran Academic Exchange{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Check your email</h1>
+  {% if error %}
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+  {% elif resent %}
+    <div class="alert alert-success" role="status">We sent the email again.</div>
+  {% endif %}
+  {% if error %}
+  <p>We'll send the signup link to <strong>{{ email }}</strong>.</p>
+  {% else %}
+  <p>We sent an email to <strong>{{ email }}</strong>. Follow the link in it to finish signing up. The link works for 7 days.</p>
+  <p>If you don't see it within a few minutes, check your spam folder.</p>
+  {% endif %}
+  <form method="post" action="{% url 'accounts:signup_sent' %}">
+    {% csrf_token %}
+    <button type="submit" class="button">{% if error %}Try again{% else %}Resend the email{% endif %}</button>
+  </form>
+  <form method="post" action="{% url 'accounts:signup_change_email' %}">
+    {% csrf_token %}
+    <button type="submit" class="button-link">Use a different email</button>
+  </form>
+</section>
+{% endblock %}

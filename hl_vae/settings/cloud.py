@@ -62,6 +62,20 @@ DATABASES = {
     }
 }
 
+# Email: Google Workspace SMTP, sending as info@hiredlabs.org (DES-012).
+# HiredLabs provides the credentials.
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = "Veteran Academic Exchange <info@hiredlabs.org>"
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+# Cloudflare Turnstile bot check on signup, password reset and login codes.
+TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY")
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY")
+
 # Cloud Run terminates TLS and forwards plain HTTP with X-Forwarded-Proto;
 # trusting the header stops a redirect loop.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

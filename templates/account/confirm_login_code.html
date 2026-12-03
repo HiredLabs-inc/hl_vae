@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Enter your code · Veteran Academic Exchange{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Enter your sign-in code</h1>
+  <p>If <strong>{{ email }}</strong> has an account, we've sent it a code. The code expires in a few minutes.</p>
+  {% with form=verify_form %}
+  <form method="post" action="{% url 'account_confirm_login_code' %}">
+    {% csrf_token %}
+    {% include "components/form_errors.html" %}
+    {% include "components/form_fields.html" %}
+    {{ redirect_field }}
+    <button type="submit" class="button">Log in</button>
+  </form>
+  {% endwith %}
+  <form method="post" action="{% url 'account_logout' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'account_login' %}">
+    <button type="submit" class="button-link">Cancel</button>
+  </form>
+</section>
+{% endblock %}
