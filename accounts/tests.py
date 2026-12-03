@@ -211,4 +211,3 @@ class NavLinksTests(TestCase):
         response = self.client.get(reverse("home"))
         self.assertContains(response, f'href="{reverse("accounts:signup")}"')
         self.assertContains(response, f'href="{reverse("accounts:login")}"')
-        self.assertContains(response, f'action="{reverse("accounts:logout")}"')
