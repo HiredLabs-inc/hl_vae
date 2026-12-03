@@ -415,40 +415,52 @@ Turnstile is stubbed in tests by mocking `turnstile.verify`.
 
 1. **Gate submissions on a complete profile, or only remind?** The draft
    does both: a banner for everyone and a gate on *Submit a work*.
+**Answer** Banner only. Changes to the works app are out of scope. Nothing in works should change. The gates will be added there separately, and are not necessary for this effort. Only make changes to the accounts app and whatever project-level files are associated (e.g. settings, base.html, etc.). 
 2. **What makes a profile "complete"?** The draft uses first and last name
    only. Should it also include institution, branch of service, veteran
    status, a bio or anything else? Any new fields also need adding to
    `Profile`.
+**Answer** Defer a full profile design to a later effort by adding only the idea to the backlog - no design draft, just log the idea. Can be first and last name for the current design (DES-012).
 3. **Custom user model now, or `auth.User` with username = email (as in
    hl_main)?** The draft keeps `auth.User`. A custom model is cleaner but means
    resetting the `accounts` and `works` migrations (and the stage DB). It only
    gets more expensive later.
+**Answer** auth.User with username = email. No custom user - the change is unnecessarily disruptive for little pay off.
 4. **Full hl_main-style email-first signup, or allauth's built-in signup with
    mandatory verification?** The draft ports hl_main's flow (no `User` until
    verified, no enumeration). The built-in one is far less code but stores
    unverified users.
+**Answer** Porting hl_main's flow as in the draft is approved.
 5. **Sender address and domain.** Should email come from `info@hiredlabs.org`
    through the existing Google Workspace SMTP, or from a
    `veteranacademicexchange.org` address? The second needs DNS (SPF, DKIM,
    DMARC) and may need DES-009 first. Who owns the SMTP credentials and the
    Cloudflare account for the Turnstile site keys?
+**Answer** `info@hiredlabs.org` through the existing Google Workspace SMTP exactly like hl_main. HiredLabs currently owns all the keys and credentials needed, and will provide them if VAE goes to full production with a custom URL (DES-009) up until VAE is not maintained by HiredLabs, at which point whoever takes over will provide keys and certificates.
 6. **Turnstile test-key defaults in `base.py`** (like hl_main), or only in
    `dev.py` and `test.py` (keeping DES-003's "base.py reads nothing" rule)?
    The draft leans towards `dev.py` and `test.py`.
+**Answer** Follow current project rules and norms (DES-003).
 7. **Existing users on stage.** Are there any real accounts worth migrating,
    or can stage users be wiped and the superuser recreated with an email
    username?
+**Answer** Staging data will be wiped before this goes to stage regardless, so there are no users to keep.
 8. **Changing the email address.** Leave it out for now (admins can change it)
    or include allauth's email management page in this design?
+**Answer** Add it to the backlog as a separate effort.
 9. **Login by emailed code** as an option next to passwords: now, later or
-   never?
+   never? 
+**Answer** Now.
 10. **`reviewer_view` has no permission check** (only the nav link is hidden;
     there's an xfail for it). Should it be logged as a BUG and fixed
     separately, or folded into this work?
+**Answer** Logged as a bug and fixed separately.
 11. **Cleanup of abandoned `PendingSignup` rows.** Leave them for now (low
     volume), or add a small command that deletes rows older than 30 days, as
     hl_main does?
+**Answer** add the cleanup command like in hl_main 
 
 ## Changelog
 
 - 2026-12-03 — Created as a draft for review.
+- 2026-12-03 - Reviewed and updated.
