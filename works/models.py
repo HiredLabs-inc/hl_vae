@@ -79,8 +79,12 @@ class Work(models.Model):
     )
     published_date = models.DateField(null=True, blank=True)
     revised_date = models.DateField(null=True, blank=True)
-    is_published = models.BooleanField(default=False)
-    is_approved = models.BooleanField(default=False)
+    is_published = models.BooleanField(
+        default=False
+    )  # published in external publication
+    is_approved = models.BooleanField(
+        default=False
+    )  # upon approval immediately visible on works
 
     author = models.ForeignKey(Author, on_delete=models.CASCADE)
     topic = models.ForeignKey(Topic, on_delete=models.SET_NULL, null=True)
@@ -94,6 +98,9 @@ class Work(models.Model):
 
     class Meta:
         ordering = ["title"]
+        permissions = [
+            ("review_work", "Can review works"),
+        ]
 
     def __str__(self):
         return f"Title: {self.title}"
