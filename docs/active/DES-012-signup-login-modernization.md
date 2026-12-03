@@ -1,6 +1,6 @@
 # DES-012: Signup, login and logout modernization
 
-- **Status:** Designed
+- **Status:** In Progress
 - **Area:** Accounts
 - **Created:** 2026-12-03
 - **Updated:** 2026-12-03
