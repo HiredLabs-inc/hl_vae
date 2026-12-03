@@ -1,24 +1,28 @@
 # DES-012: Signup, login and logout modernization
 
-- **Status:** Designed (draft for review)
+- **Status:** Designed
 - **Area:** Accounts
 - **Created:** 2026-12-03
 - **Updated:** 2026-12-03
-- **Related:** branch `design/DES-012-signup-login`. Replaces the auth flow added
-  in PRs #24 and #27 (`accounts` app). Modelled on hl_main's
-  `docs/designs/completed/signup-login-redesign.md`. Secrets follow
-  [DES-003](../archive/DES-003-env-config-and-secrets.md). Stage from
-  [DES-008](../archive/DES-008-gcp-infrastructure.md). The sending domain may
-  depend on DES-009 (custom domain).
+- **Related:** Replaces the auth flow added in PRs #24 and #27 (`accounts`
+  app). Modelled on hl_main's `docs/designs/completed/signup-login-redesign.md`.
+  Secrets follow [DES-003](../archive/DES-003-env-config-and-secrets.md), and
+  stage comes from [DES-008](../archive/DES-008-gcp-infrastructure.md).
+  Follow-ups: DES-013 (profile design), DES-014 (change email) and BUG-002
+  (`reviewer_view` permission).
 
 ## Summary
 
 Rebuild signup, login, logout and password reset to match hl_main's flow.
 Users sign up with only an email address. A Cloudflare Turnstile bot check
 runs first, then a verification link is emailed, and the user sets a password
-after clicking it. The email address is the username. Unlike hl_main, there's
-no forced onboarding: a profile is optional until the user wants to submit a
-work.
+after clicking it. The email address is the username. Users log in with a
+password or with a one-time code sent to their email. A profile is optional:
+a banner reminds logged-in users to add their name.
+
+**Scope:** only the `accounts` app and project-level files (settings,
+`hl_vae/urls.py`, `base.html`, `templates/`, `site.css`, `.env.example`,
+`infra/README.md`). Nothing in `works` changes.
 
 ## Motivation / Problem
 
@@ -52,8 +56,8 @@ users:
 
 **Goals**
 
-- The email address is the user's only identifier, and login is by email and
-  password.
+- The email address is the user's only identifier. Login is by email with a
+  password or an emailed code.
 - Signup asks for an email first. The bot check (Turnstile and a honeypot)
   runs, a signed link is emailed, and the user sets a password after clicking
   it. No `User` is created until the link is followed, so bots don't fill the
@@ -65,25 +69,31 @@ users:
 - Logout stays a POST, and the nav shows *Log in / Sign up* or *My account /
   Log out*.
 - Sign-in attempts and outgoing emails are rate-limited.
-- Stage sends real email.
-- A `Profile` always exists for every user. Filling it in is optional, with a
-  gentle reminder once the user is logged in (see Open Questions for gating).
+- Stage sends real email from `info@hiredlabs.org`.
+- A `Profile` always exists for every user. Filling it in is optional, and a
+  banner reminds logged-in users whose profile is incomplete.
+- Abandoned `PendingSignup` rows can be cleaned up with a management command.
 - The pages are plain Django templates styled with `site.css`. There's no
   build step, as in DES-010.
 
 **Non-goals**
 
-- Forced onboarding or a multi-step profile wizard. hl_main has one; VAE
-  doesn't need one.
+- **Any change to the `works` app.** That includes gating *Submit a work* on
+  login or a complete profile, which will be added there separately.
+- Forced onboarding or a profile wizard. hl_main has one; VAE doesn't need
+  one.
+- A full profile design (which fields, and what "complete" means beyond a
+  name). That's DES-013 (Idea).
+- Changing the email address on an account. That's DES-014 (Idea); admins can
+  change it meanwhile.
+- `reviewer_view`'s missing permission check. That's BUG-002, fixed
+  separately.
+- A custom user model. VAE keeps `auth.User` with username = email.
 - Social login (Google and so on), MFA and passkeys. Allauth supports all of
   them, so they can be added later without rework.
-- hl_main's reminder emails, *Stuck signups* staff page and purge command.
-  VAE's volume doesn't justify them yet.
-- Changing the email address on an account. This is deferred; see Open
-  Questions.
-- Fixing `reviewer_view`'s missing permission check (it's an authorization bug,
-  not part of the auth flow). It should be logged as its own BUG; see Open
-  Questions.
+- hl_main's reminder emails and *Stuck signups* staff page. VAE's volume
+  doesn't justify them yet.
+- Migrating existing users. Stage data is wiped before this ships.
 - Final copy and visual polish beyond clean, usable forms.
 
 ## Proposed Design
@@ -92,12 +102,12 @@ users:
 
 Add `django-allauth` (latest 65.x, which supports Django 5.x) and `requests`
 to `pyproject.toml`. Only `allauth` and `allauth.account` go into
-`INSTALLED_APPS`, not `socialaccount`. Allauth provides login by email,
-password reset with a bot check, password change, rate limits, email address
-records and logout. That's the same base as hl_main, so the two projects stay
-similar.
+`INSTALLED_APPS`, not `socialaccount`. Allauth provides login by email, login
+by code, password reset with a bot check, password change, rate limits, email
+address records and logout. That's the same base as hl_main, so the two
+projects stay similar.
 
-Settings in `base.py`:
+Settings in `base.py` (no environment reads, per DES-003):
 
 ```python
 INSTALLED_APPS += ["allauth", "allauth.account"]  # placed after accounts
@@ -114,45 +124,46 @@ ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"   # every user is created verified anyway
 ACCOUNT_PREVENT_ENUMERATION = True
 ACCOUNT_LOGIN_ON_PASSWORD_RESET = True
+ACCOUNT_LOGIN_BY_CODE_ENABLED = True
 ACCOUNT_SESSION_REMEMBER = None            # show a "Remember me" checkbox
 ACCOUNT_LOGOUT_ON_GET = False
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"    # overridden to http in dev.py
 ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
-ACCOUNT_FORMS = {"reset_password": "accounts.forms.BotCheckedResetPasswordForm"}
+ACCOUNT_FORMS = {
+    "reset_password": "accounts.forms.BotCheckedResetPasswordForm",
+    "request_login_code": "accounts.forms.BotCheckedRequestLoginCodeForm",
+}
 
 LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
-
-TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY", default="1x00000000000000000000AA")
-TURNSTILE_SECRET_KEY = env(
-    "TURNSTILE_SECRET_KEY", default="1x0000000000000000000000000000000AA"
-)
 ```
 
-The Turnstile defaults are Cloudflare's test keys, which always pass. That
-breaks the DES-003 rule that `base.py` reads nothing from the environment. The
-alternative is to put the test keys in `dev.py` and `test.py` and require real
-ones in `cloud.py`; see Open Questions. Either way, `cloud.py` requires
-`TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`, so stage fails to start
-without them.
+**Turnstile keys follow DES-003.** `base.py` doesn't define them.
+
+- `test.py` hard-codes Cloudflare's always-pass test keys.
+- `dev.py` reads `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` from `.env`,
+  with the test keys as `env()` defaults. `.env.example` lists them.
+- `cloud.py` requires both from the Secret Manager payload, so stage fails to
+  start without them.
+- `build.py` (collectstatic only) doesn't need them, because nothing renders a
+  template.
 
 Allauth's setting names changed in 65.x (`ACCOUNT_LOGIN_METHODS` and
 `ACCOUNT_SIGNUP_FIELDS` replace hl_main's `ACCOUNT_AUTHENTICATION_METHOD` and
-friends). Check them against the installed version during implementation. Also
+friends). Check them, along with the `request_login_code` form key and
+rate-limit key, against the installed version during implementation. Also
 check whether `django.contrib.sites` and `SITE_ID` are still needed without
 `socialaccount`.
 
-### User model: keep `auth.User`, with username = email
+### User model: `auth.User`, with username = email
 
-Keep Django's built-in `User`, as hl_main does. The adapter sets
-`user.username = user.email` (lower-cased), so `username` is never typed by
-anyone and admin login still works. `User.username` is limited to 150
-characters, so the signup email field is too.
-
-A custom `AUTH_USER_MODEL` with no username is cleaner, but swapping it now
-means rewriting the `accounts` and `works` migrations. It's in Alternatives and
-Open Questions, because this is the last cheap moment to do it.
+Keep Django's built-in `User`, as hl_main does. A custom user model was
+rejected in review: it's too disruptive (resetting the `accounts` and `works`
+migrations) for little benefit. The adapter sets `user.username = user.email`
+(lower-cased), so nobody ever types a username and admin login still works.
+`User.username` is limited to 150 characters, so the signup email field is
+too.
 
 ### Signup: email first, password after the link
 
@@ -175,7 +186,7 @@ reminders.
         │  (username = email), the verified primary EmailAddress and the Profile,
         │  then mark the row completed
         ▼
-  logged in ─► home, showing the "complete your profile" reminder
+  logged in ─► home, showing the "complete your profile" banner
 ```
 
 - **New model `accounts.PendingSignup`:** `email` (unique, max 150),
@@ -194,6 +205,25 @@ reminders.
   `/accounts/signup/` redirects to `/accounts/sign-up/`, so there's only one
   way in.
 
+### Login by emailed code
+
+Turned on with `ACCOUNT_LOGIN_BY_CODE_ENABLED`. It sits next to passwords and
+isn't required.
+
+- The login page gets an "Email me a sign-in code" link to
+  `/accounts/login/code/` (`account_request_login_code`). The user enters an
+  email and gets a short code by email, valid for a few minutes (allauth's
+  defaults: 180 s and 3 attempts). They enter it on
+  `/accounts/login/code/confirm/`.
+- The request form sends email, so it gets the same bot check as password
+  reset (`BotCheckedRequestLoginCodeForm`) and allauth's rate limits.
+- An unknown email gets the same response as a known one
+  (`ACCOUNT_PREVENT_ENUMERATION`). If allauth sends an "unknown account"
+  email, our template points to `/accounts/sign-up/`.
+- It's useful for users who never set a password, or who forgot theirs.
+- New templates: `account/request_login_code.html`,
+  `account/confirm_login_code.html`, and `account/email/login_code_*.txt`.
+
 ### Bot check
 
 `accounts/turnstile.py` is copied from hl_main. It POSTs to Cloudflare's
@@ -203,9 +233,10 @@ class adds a hidden `website` honeypot field and verifies the
 
 - the signup email form
 - the password reset form (`BotCheckedResetPasswordForm`)
+- the login-code request form (`BotCheckedRequestLoginCodeForm`)
 
-Login has no Turnstile. Allauth's login rate limit covers it, and an extra
-widget on every login hurts real users. The widget's script
+The password login form has no Turnstile. Allauth's login rate limit covers
+it, and an extra widget on every login hurts real users. The widget's script
 (`https://challenges.cloudflare.com/turnstile/v0/api.js`) loads only on pages
 that include `templates/components/bot_check.html`, through a new
 `{% block extra_head %}` in `base.html`.
@@ -229,7 +260,8 @@ admin-shadowing problem.
 
 | Page | URL (allauth name) | Notes |
 |---|---|---|
-| Log in | `/accounts/login/` (`account_login`) | Email, password, "Remember me". Links to *Forgot password?* and *Sign up*. Keeps `?next=`. A generic error message. |
+| Log in | `/accounts/login/` (`account_login`) | Email, password, "Remember me". Links to *Forgot password?*, *Email me a sign-in code* and *Sign up*. Keeps `?next=`. A generic error message. |
+| Log in with a code | `/accounts/login/code/` (`account_request_login_code`) | Email and bot check, then enter the code. |
 | Log out | `/accounts/logout/` (`account_logout`) | POST only. The nav button stays a form. A GET shows a confirm page. |
 | Forgot password | `/accounts/password/reset/` | Email and bot check. The same "check your email" page whether or not the account exists. |
 | Reset from key | `/accounts/password/reset/key/…` | Set a new password, then log in (`ACCOUNT_LOGIN_ON_PASSWORD_RESET`). |
@@ -247,35 +279,35 @@ Emails (`templates/account/email/*.txt`) are plain text. They cover:
 - the "already have an account" email
 - password reset
 - the "password changed" notice (allauth sends it once enabled)
+- the login code
+- "unknown account" (pointing to sign-up)
 
-### Profile: optional, with a reminder
+### Profile: optional, with a banner
 
 - The `Profile` is created in the same transaction as the `User` (signup
   completion). A `post_save` signal on `User` also covers `createsuperuser`
   and admin-created users.
-- "Complete" means `first_name` and `last_name` are set on `User`, plus any
-  profile fields chosen in Open Questions. A `Profile.is_complete` property
-  holds that rule in one place.
-- **Reminder:** a dismissible banner in `base.html` for logged-in users with
-  an incomplete profile: "Add your name so your work can be credited", linking
+- **Complete** means `first_name` and `last_name` are set on `User`. A
+  `Profile.is_complete` property holds that rule in one place, so DES-013 can
+  extend it. No new `Profile` fields.
+- **Banner:** a dismissible banner in `base.html` for logged-in users with an
+  incomplete profile ("Add your name so your work can be credited"), linking
   to the profile edit page. Dismissing it hides it for the session only.
 - **Profile pages:** `accounts:profile_view` shows the profile and links to
   edit it and to change the password. A new `accounts:profile_edit` holds a
-  simple form for the name and the profile fields. This also creates the
-  missing `profile_view.html`.
-- **Gating submissions (proposed):** `submit_a_work_view` gets
-  `@login_required`. If the profile is incomplete, it redirects to
-  `profile_edit?next=/submit_a_work/` with a message. `Author` links to
-  `Profile`, so a work can't be credited without a name. This is the only
-  gate; browsing never needs a profile.
+  form for first and last name. This also creates the missing
+  `profile_view.html`.
+- **No gating.** Nothing is blocked on an incomplete profile, and
+  `submit_a_work_view` is left as it is. Gates belong to `works` and will be
+  added there separately.
 
 ### Navigation
 
 `base.html`:
 
 - Logged out: *Log in* and *Sign up*.
-- Logged in: *Submit a work* (and *Review* with the permission, as now),
-  *My account* and the *Log out* button.
+- Logged in: the existing links (*Submit a work*, and *Review* with the
+  permission, as now), *My account* and the *Log out* button.
 
 Django's messages framework (already installed) is rendered once in
 `base.html`, so allauth's "You have signed in" style messages show up.
@@ -284,25 +316,38 @@ Django's messages framework (already installed) is rendered once in
 
 - **dev:** console backend (as now). `ACCOUNT_DEFAULT_HTTP_PROTOCOL = "http"`.
 - **test:** locmem (Django's default under the test runner).
-- **cloud.py:** SMTP, with `EMAIL_HOST`, `EMAIL_PORT=587`, `EMAIL_USE_TLS`,
-  `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` read from the Secret Manager
-  secret (DES-003). `DEFAULT_FROM_EMAIL` and `SERVER_EMAIL` are set too. hl_main
-  uses Google Workspace SMTP from `info@hiredlabs.org`, and VAE can do the same
-  at its volume. The sender address and domain are an Open Question, because
-  SPF, DKIM and DMARC have to pass for the From domain.
+- **cloud.py:** Google Workspace SMTP, set up like hl_main:
+  - `EMAIL_HOST = "smtp.gmail.com"`, `EMAIL_PORT = 587`, `EMAIL_USE_TLS = True`
+  - `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` from the Secret Manager
+    secret (DES-003)
+  - `DEFAULT_FROM_EMAIL = "Veteran Academic Exchange <info@hiredlabs.org>"`
+  - `SERVER_EMAIL = DEFAULT_FROM_EMAIL`
+- HiredLabs owns and provides the SMTP credentials and the Cloudflare
+  Turnstile keys. That stays true through production on a custom domain
+  (DES-009), until someone else maintains VAE and supplies their own keys and
+  certificates.
 - `infra/README.md`'s secrets runbook gets the new keys: `EMAIL_HOST_USER`,
   `EMAIL_HOST_PASSWORD`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. The
   stage Turnstile widget must list the `run.app` hostnames.
 
+### Cleaning up abandoned signups
+
+`python manage.py purge_pending_signups [--dry-run] [--days 30]` deletes
+`PendingSignup` rows that were never completed and were created more than 30
+days ago. That's the same rule as hl_main's `reminders.expired_pending()`,
+which hl_main runs inside `send_signup_reminders`. VAE has no reminders, so
+it gets a command of its own. The command prints the count. With
+`--dry-run`, it lists the rows and changes nothing.
+
+For now it's run by hand, and `infra/README.md` documents it. A scheduled
+Cloud Run job can come later if volume calls for one. Completed rows are kept
+as a record.
+
 ### Existing users
 
-Stage has the superuser from `infra/README.md` and possibly test signups. A
-data migration lower-cases each user's email, sets `username = email` where
-the email is present and unique, and creates a verified primary
-`EmailAddress` row. Users without a usable email are left alone and can still
-use admin by username. If stage has no real users, the simpler route is to
-skip the data migration and recreate the superuser with an email username;
-see Open Questions.
+There's no data migration. Stage data will be wiped before this ships. After
+deploying, the superuser is recreated with `createsuperuser` using an email
+username, and `infra/README.md`'s superuser step is updated to say so.
 
 ### Files (expected)
 
@@ -311,53 +356,56 @@ accounts/
 ├── adapter.py           # new: username = email, closed signup, client IP
 ├── turnstile.py         # new: copied from hl_main
 ├── signup.py            # new: email-first signup views
-├── forms.py             # rewritten: BotCheckForm, SignupEmailForm, reset form, ProfileForm
+├── forms.py             # rewritten: BotCheckForm, SignupEmailForm, reset and login-code forms, ProfileForm
 ├── models.py            # + PendingSignup, Profile.is_complete
 ├── signals.py           # new: create Profile on User creation
 ├── views.py             # profile_view, profile_edit
 ├── urls.py              # sign-up, profile; no django.contrib.auth.urls
-├── migrations/          # PendingSignup, data migration for existing users
+├── management/commands/purge_pending_signups.py   # new
+├── migrations/          # PendingSignup
 └── templates/registration/   # deleted
 templates/
 ├── base.html            # nav, messages, extra_head block, profile banner
 ├── components/bot_check.html
-└── account/             # login, logout, password_*, signup*, email/*.txt
-hl_vae/settings/{base,dev,cloud}.py
+└── account/             # login, logout, password_*, login code, signup*, email/*.txt
+hl_vae/settings/{base,dev,test,cloud}.py
 hl_vae/urls.py           # include allauth.urls
-works/views.py           # submit_a_work gate
+.env.example             # Turnstile keys
 static/vae/css/site.css  # form, alert and banner styles
-infra/README.md          # new secrets
+infra/README.md          # new secrets, purge command, superuser note
 ```
 
 ## Alternatives Considered
 
 | Option | Pros | Cons | Why not |
 |---|---|---|---|
-| Allauth's built-in signup with `mandatory` verification | Much less code. Codes or links come built in | Creates a `User` before verification, so bots fill the table. That's the problem hl_main's redesign fixed | Doesn't match hl_main. Keep as the fallback if the port is too heavy (Open Questions) |
+| Allauth's built-in signup with `mandatory` verification | Much less code. Codes or links come built in | Creates a `User` before verification, so bots fill the table. That's the problem hl_main's redesign fixed | Doesn't match hl_main. Rejected in review in favour of the port |
 | Keep plain `django.contrib.auth` and hand-roll the rest | No new dependency | Email login, rate limits, email records and reset-on-login all need writing. Diverges from hl_main | More code than allauth for less |
-| Custom `AUTH_USER_MODEL` (email as `USERNAME_FIELD`, no username) | Cleanest model. No username/email sync | Means resetting the `accounts` and `works` migrations and the stage DB. Diverges from hl_main | Proposed against, but cheapest now if wanted (Open Questions) |
-| Magic-link or code login (no passwords) | Modern, nothing to forget or reset | Every login waits on email delivery. Unfamiliar to some users | Could be added alongside passwords later (`ACCOUNT_LOGIN_BY_CODE_ENABLED`) |
+| Custom `AUTH_USER_MODEL` (email as `USERNAME_FIELD`, no username) | Cleanest model. No username/email sync | Means resetting the `accounts` and `works` migrations and the stage DB. Diverges from hl_main | Rejected in review: too disruptive for little benefit |
+| Code login only (no passwords) | Modern, nothing to forget or reset | Every login waits on email delivery. Unfamiliar to some users | Codes are offered *alongside* passwords instead |
 | reCAPTCHA or hCaptcha instead of Turnstile | Well known | Tracking, image puzzles, a different vendor from hl_main | Turnstile was requested and matches hl_main |
 
 ## Implementation Plan
 
-- [ ] Add `django-allauth` and `requests`. Wire up the settings, middleware and
-  URLs, and remove `django.contrib.auth.urls` and the old forms and templates.
+- [ ] Add `django-allauth` and `requests`. Wire up the settings (Turnstile
+  keys in `dev`, `test` and `cloud` only), middleware and URLs, and remove
+  `django.contrib.auth.urls` and the old forms and templates.
 - [ ] Add the adapter, `turnstile.py`, `BotCheckForm` and the bot-check
   component.
 - [ ] Add the `PendingSignup` model and the email-first signup views,
   templates and emails.
-- [ ] Add allauth templates for login, logout, password reset and change, with
-  `site.css` styles.
+- [ ] Add allauth templates for login, login by code, logout, and password
+  reset and change, with `site.css` styles.
 - [ ] Add the Profile signal, `is_complete`, the profile view and edit pages,
-  the banner and the `submit_a_work` gate.
-- [ ] Add a data migration for existing users (or decide to skip it).
-- [ ] Add the email and Turnstile settings to `cloud.py`, document the new
-  secrets in `infra/README.md`, and add the stage secret values by hand.
+  and the banner.
+- [ ] Add the `purge_pending_signups` command.
+- [ ] Add the email and Turnstile settings to `cloud.py` and `.env.example`,
+  update `infra/README.md` (secrets, purge command, superuser), and add the
+  stage secret values by hand.
 - [ ] Replace the obsolete tests in `accounts/tests.py` and
   `accounts/test_login_experience.py` (the username-form and
   `registration/`-template tests, and the xfails this design fixes), and add
-  the tests below.
+  the tests below. Leave the `reviewer_view` xfail for BUG-002.
 - [ ] Run the README's *Check your work* command, then open a PR into
   `develop`.
 
@@ -385,6 +433,13 @@ Turnstile is stubbed in tests by mocking `turnstile.verify`.
   - `next` is honoured.
   - A wrong password shows a generic error.
   - "Remember me" off gives a browser-session cookie.
+- **Login by code:**
+  - Requesting a code sends one email.
+  - The right code logs the user in.
+  - A wrong code, or more than the allowed attempts, fails.
+  - An expired code fails.
+  - An unknown email gets the same response.
+  - A failed bot check is rejected.
 - **Logout:** a POST logs out, and a GET doesn't.
 - **Password reset:**
   - The full flow works, sends the email, and logs the user in afterwards.
@@ -392,10 +447,14 @@ Turnstile is stubbed in tests by mocking `turnstile.verify`.
   - A failed bot check is rejected.
 - **Profile:**
   - A `Profile` exists for signup, `createsuperuser` and admin-created users.
-  - The banner shows only when the profile is incomplete.
-  - `submit_a_work` redirects anonymous users to login and users with an
-    incomplete profile to `profile_edit`.
+  - The banner shows only when the first or last name is missing.
+- **Purge command:**
+  - Deletes uncompleted rows older than the cutoff.
+  - Keeps newer rows and completed rows.
+  - `--dry-run` deletes nothing.
 - **Client IP:** the adapter uses the last `X-Forwarded-For` entry.
+- **Works untouched:** nothing in `works` changes, and its existing tests
+  pass as they are.
 
 **Manual**
 
@@ -403,64 +462,39 @@ Turnstile is stubbed in tests by mocking `turnstile.verify`.
   1. Sign up and read the link in the console.
   2. Close the tab and sign up again with the same email.
   3. Resend the link, set a password, and land on home with the banner.
-  4. Log out, then log back in from the nav.
-  5. Reset the password.
-  6. Try to submit a work, fill in the profile, and submit.
+  4. Fill in your name and check the banner is gone.
+  5. Log out, then log back in from the nav.
+  6. Log out, then log in with an emailed code from the console.
+  7. Reset the password.
+  8. Run `purge_pending_signups --dry-run`.
 - **Stage:**
-  - The signup and reset emails arrive.
+  - The signup, reset and login-code emails arrive from `info@hiredlabs.org`.
   - The message headers show SPF, DKIM and DMARC passing.
   - The Turnstile widget renders and passes on the `run.app` URL.
 
 ## Open Questions
 
-1. **Gate submissions on a complete profile, or only remind?** The draft
-   does both: a banner for everyone and a gate on *Submit a work*.
-**Answer** Banner only. Changes to the works app are out of scope. Nothing in works should change. The gates will be added there separately, and are not necessary for this effort. Only make changes to the accounts app and whatever project-level files are associated (e.g. settings, base.html, etc.). 
-2. **What makes a profile "complete"?** The draft uses first and last name
-   only. Should it also include institution, branch of service, veteran
-   status, a bio or anything else? Any new fields also need adding to
-   `Profile`.
-**Answer** Defer a full profile design to a later effort by adding only the idea to the backlog - no design draft, just log the idea. Can be first and last name for the current design (DES-012).
-3. **Custom user model now, or `auth.User` with username = email (as in
-   hl_main)?** The draft keeps `auth.User`. A custom model is cleaner but means
-   resetting the `accounts` and `works` migrations (and the stage DB). It only
-   gets more expensive later.
-**Answer** auth.User with username = email. No custom user - the change is unnecessarily disruptive for little pay off.
-4. **Full hl_main-style email-first signup, or allauth's built-in signup with
-   mandatory verification?** The draft ports hl_main's flow (no `User` until
-   verified, no enumeration). The built-in one is far less code but stores
-   unverified users.
-**Answer** Porting hl_main's flow as in the draft is approved.
-5. **Sender address and domain.** Should email come from `info@hiredlabs.org`
-   through the existing Google Workspace SMTP, or from a
-   `veteranacademicexchange.org` address? The second needs DNS (SPF, DKIM,
-   DMARC) and may need DES-009 first. Who owns the SMTP credentials and the
-   Cloudflare account for the Turnstile site keys?
-**Answer** `info@hiredlabs.org` through the existing Google Workspace SMTP exactly like hl_main. HiredLabs currently owns all the keys and credentials needed, and will provide them if VAE goes to full production with a custom URL (DES-009) up until VAE is not maintained by HiredLabs, at which point whoever takes over will provide keys and certificates.
-6. **Turnstile test-key defaults in `base.py`** (like hl_main), or only in
-   `dev.py` and `test.py` (keeping DES-003's "base.py reads nothing" rule)?
-   The draft leans towards `dev.py` and `test.py`.
-**Answer** Follow current project rules and norms (DES-003).
-7. **Existing users on stage.** Are there any real accounts worth migrating,
-   or can stage users be wiped and the superuser recreated with an email
-   username?
-**Answer** Staging data will be wiped before this goes to stage regardless, so there are no users to keep.
-8. **Changing the email address.** Leave it out for now (admins can change it)
-   or include allauth's email management page in this design?
-**Answer** Add it to the backlog as a separate effort.
-9. **Login by emailed code** as an option next to passwords: now, later or
-   never? 
-**Answer** Now.
-10. **`reviewer_view` has no permission check** (only the nav link is hidden;
-    there's an xfail for it). Should it be logged as a BUG and fixed
-    separately, or folded into this work?
-**Answer** Logged as a bug and fixed separately.
-11. **Cleanup of abandoned `PendingSignup` rows.** Leave them for now (low
-    volume), or add a small command that deletes rows older than 30 days, as
-    hl_main does?
-**Answer** add the cleanup command like in hl_main 
+None. These were resolved in review on 2026-12-03:
+
+1. **Gate or remind:** banner only. No `works` changes. Gates come later,
+   separately.
+2. **Profile "complete":** first and last name for now. A full profile design
+   is DES-013 (Idea).
+3. **User model:** `auth.User` with username = email.
+4. **Signup flow:** port hl_main's email-first flow.
+5. **Sender:** `info@hiredlabs.org` through Google Workspace SMTP, like
+   hl_main. HiredLabs provides the credentials and Turnstile keys.
+6. **Turnstile defaults:** follow DES-003. They're not in `base.py`.
+7. **Existing users:** none. Stage is wiped, and there's no data migration.
+8. **Change email:** DES-014 (Idea).
+9. **Login by code:** now.
+10. **`reviewer_view` permission:** BUG-002, fixed separately.
+11. **Abandoned signups:** add the `purge_pending_signups` command.
 
 ## Changelog
 
 - 2026-12-03 — Created as a draft for review.
-- 2026-12-03 - Reviewed and updated.
+- 2026-12-03 — Reviewed and updated.
+- 2026-12-03 — Review decisions incorporated into the design. Login by code,
+  the purge command and the DES-013, DES-014 and BUG-002 follow-ups were added.
+  The works gate and the data migration were removed. Status: Designed.
