@@ -13,6 +13,11 @@ DATABASES = {
     }
 }
 
+# Cloudflare's always-pass test keys. Tests mock accounts.turnstile.verify, so
+# nothing calls Cloudflare.
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
+
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 # No collectstatic in tests: plain storage, so {% static %} doesn't need a

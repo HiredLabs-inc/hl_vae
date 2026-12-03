@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% comment %}
+Every allauth page renders inside the site's base.html (DES-012). The pages VAE
+uses most have their own templates in templates/account/; the rest (rarely
+seen) use allauth's markup inside this layout.
+{% endcomment %}
+{% block title %}{% block head_title %}{% endblock head_title %} · Veteran Academic Exchange{% endblock title %}

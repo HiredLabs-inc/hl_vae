@@ -438,6 +438,19 @@ wheels = [
 ]
 
 [[package]]
+name = "django-allauth"
+version = "65.23.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "asgiref" },
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/cd/04/ccb3b481a8e9713806f60c4ab55993dd077be16b357ecd6f0afc47285ebe/django_allauth-65.23.0.tar.gz", hash = "sha256:5e8ca636ef95bd8dc50d715f1f803b79f8121381eb96d243926e0a407c39283c", size = 2362301, upload-time = "2026-11-25T19:04:50.826Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/3e/7dda7f1b5e0f047421806c08586f5aa04a39d4db2f3341d3d3983828c628/django_allauth-65.23.0-py3-none-any.whl", hash = "sha256:f6459e4497cda2ef2401bc8e88a7519f7fd496e008d2895c216ef3c350260670", size = 2125414, upload-time = "2026-11-25T19:04:46.603Z" },
+]
+
+[[package]]
 name = "django-environ"
 version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
@@ -610,10 +623,12 @@ version = "0.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "django" },
+    { name = "django-allauth" },
     { name = "django-environ" },
     { name = "google-cloud-secret-manager" },
     { name = "gunicorn" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "requests" },
     { name = "whitenoise" },
 ]
 
@@ -628,6 +643,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=5.1,<6.0" },
+    { name = "django-allauth", specifier = ">=65.0,<66" },
     { name = "django-environ", specifier = ">=0.14,<0.15" },
     { name = "google-cloud-secret-manager", specifier = ">=2.32,<3" },
     { name = "gunicorn", specifier = ">=26.2,<27" },
@@ -635,6 +651,7 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0,<9.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=7.1,<8.0" },
     { name = "pytest-django", marker = "extra == 'dev'", specifier = ">=4.8,<5.0" },
+    { name = "requests", specifier = ">=2.32,<3" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.17.4,<0.18" },
     { name = "whitenoise", specifier = ">=6.8,<7" },
 ]

@@ -1,0 +1,7 @@
+{% extends "account/email/base_message.txt" %}
+{% block content %}{% autoescape off %}Someone (hopefully you) asked to sign up to Veteran Academic Exchange with this email address.
+
+To finish signing up, open this link and choose a password:
+{{ signup_url }}
+
+The link works for 7 days. If this wasn't you, you can ignore this email.{% endautoescape %}{% endblock content %}
