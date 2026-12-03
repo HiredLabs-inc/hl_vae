@@ -81,6 +81,10 @@ Then, using the values from `terraform output env`:
    GCP_CLOUDSQL_PRIVATE_IP=      # output sql_private_ip
    CLOUDRUN_SERVICE_URL=         # output web_url
    ALLOWED_HOSTS=                # empty on stage
+   EMAIL_HOST_USER=              # info@hiredlabs.org (from HiredLabs)
+   EMAIL_HOST_PASSWORD=          # its Google Workspace app password
+   TURNSTILE_SITE_KEY=           # Cloudflare Turnstile widget (from HiredLabs)
+   TURNSTILE_SECRET_KEY=
    ```
 
    ```bash
@@ -135,6 +139,26 @@ gcloud run jobs execute vae-stage-manage --region=us-west1 --project=hl-vae-stag
 `_PASSWORD`; pass them with `--update-env-vars` on the execution, never in the
 secret.) The database must be running (see below).
 
+Since DES-012 the username is the email address: set
+`DJANGO_SUPERUSER_USERNAME` and `DJANGO_SUPERUSER_EMAIL` to the same
+lower-case address. Admin login then takes that address as the username. The
+first login on the site itself (`/accounts/login/`) emails a confirmation
+link to that address; after it's followed, site login works too.
+
+**Purge abandoned signups.** Signup creates a `PendingSignup` row and only
+creates the user when the emailed link is followed. Rows that were never
+completed can be deleted after 30 days (`--days` changes that; completed rows
+are kept). Check first with `--dry-run`, which lists them and deletes nothing:
+
+```bash
+gcloud run jobs execute vae-stage-manage --region=us-west1 --project=hl-vae-stage \
+  --args=manage.py,purge_pending_signups,--dry-run --wait
+gcloud run jobs execute vae-stage-manage --region=us-west1 --project=hl-vae-stage \
+  --args=manage.py,purge_pending_signups --wait
+```
+
+It's run by hand for now; the output is in the execution's logs.
+
 **Stage database on demand.** It's created running and stopped every night at
 02:00 PT. Deploys start it automatically. To start or stop it by hand:
 
@@ -172,6 +196,10 @@ the same change that starts reading it.
 | `GCP_CLOUDSQL_PRIVATE_IP` | `cloud.py` | — | blob (output `sql_private_ip`) | no | yes |
 | `CLOUDRUN_SERVICE_URL` | `cloud.py` | — | blob (output `web_url`) | no | no (the deterministic host is still added) |
 | `ALLOWED_HOSTS` | `dev.py`, `cloud.py` | optional; default `localhost,127.0.0.1,[::1]` | blob, empty on stage | no | no |
+| `EMAIL_HOST_USER` | `cloud.py` | — (dev prints email to the console) | blob: `info@hiredlabs.org` | no | yes |
+| `EMAIL_HOST_PASSWORD` | `cloud.py` | — | blob: the Google Workspace app password | **yes** | yes |
+| `TURNSTILE_SITE_KEY` | `dev.py`, `cloud.py` | optional; default Cloudflare's always-pass test key | blob | no (public) | yes |
+| `TURNSTILE_SECRET_KEY` | `dev.py`, `cloud.py` | optional; default Cloudflare's always-pass test key | blob | **yes** | yes |
 | `DJANGO_DEBUG` | `dev.py` only | optional; default `true` | **never read** | no | — |
 | `DATABASE_URL` | `dev.py` only | optional; default SQLite at `db.sqlite3` | **never read** | maybe (local only) | — |
 | `K_SERVICE` | `hl_vae/cloudrun.py` | — | set by Cloud Run | no | — |

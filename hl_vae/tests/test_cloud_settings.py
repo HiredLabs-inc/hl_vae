@@ -30,6 +30,10 @@ SECRET = {
     "GCP_CLOUDSQL_PRIVATE_IP": "10.0.32.9",
     "CLOUDRUN_SERVICE_URL": "https://vae-stage-web-abc123-uw.a.run.app/",
     "ALLOWED_HOSTS": "",
+    "EMAIL_HOST_USER": "info@hiredlabs.org",
+    "EMAIL_HOST_PASSWORD": "app-password",
+    "TURNSTILE_SITE_KEY": "site-key",
+    "TURNSTILE_SECRET_KEY": "turnstile-secret",
 }
 
 # Every variable the cloud settings read, cleared before each load so the
@@ -109,6 +113,37 @@ class CloudSettingsTests(SimpleTestCase):
         self.assertIs(cloud.CSRF_COOKIE_SECURE, True)
         self.assertEqual(cloud.SECURE_HSTS_SECONDS, 31536000)
         self.assertEqual(cloud.SILENCED_SYSTEM_CHECKS, ["security.W021"])
+
+    def test_email_and_turnstile(self):
+        # DES-012: Google Workspace SMTP and the Turnstile keys from the secret.
+        cloud, _, _ = self._load()
+        self.assertEqual(
+            (cloud.EMAIL_HOST, cloud.EMAIL_PORT, cloud.EMAIL_USE_TLS),
+            ("smtp.gmail.com", 587, True),
+        )
+        self.assertEqual(cloud.EMAIL_HOST_USER, "info@hiredlabs.org")
+        self.assertEqual(cloud.EMAIL_HOST_PASSWORD, "app-password")
+        self.assertEqual(
+            cloud.DEFAULT_FROM_EMAIL, "Veteran Academic Exchange <info@hiredlabs.org>"
+        )
+        self.assertEqual(cloud.SERVER_EMAIL, cloud.DEFAULT_FROM_EMAIL)
+        self.assertEqual(cloud.TURNSTILE_SITE_KEY, "site-key")
+        self.assertEqual(cloud.TURNSTILE_SECRET_KEY, "turnstile-secret")
+        self.assertEqual(cloud.ACCOUNT_DEFAULT_HTTP_PROTOCOL, "https")
+
+    def test_missing_email_or_turnstile_value_fails_at_import(self):
+        for name in (
+            "EMAIL_HOST_USER",
+            "EMAIL_HOST_PASSWORD",
+            "TURNSTILE_SITE_KEY",
+            "TURNSTILE_SECRET_KEY",
+        ):
+            with self.subTest(name=name):
+                secret = {k: v for k, v in SECRET.items() if k != name}
+                with self.assertRaisesMessage(
+                    ImproperlyConfigured, f"Set the {name} environment variable"
+                ):
+                    self._load(secret=secret)
 
     def test_secret_cannot_turn_debug_on(self):
         cloud, _, _ = self._load(secret={**SECRET, "DJANGO_DEBUG": "true"})

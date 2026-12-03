@@ -387,26 +387,27 @@ infra/README.md          # new secrets, purge command, superuser note
 
 ## Implementation Plan
 
-- [ ] Add `django-allauth` and `requests`. Wire up the settings (Turnstile
+- [x] Add `django-allauth` and `requests`. Wire up the settings (Turnstile
   keys in `dev`, `test` and `cloud` only), middleware and URLs, and remove
   `django.contrib.auth.urls` and the old forms and templates.
-- [ ] Add the adapter, `turnstile.py`, `BotCheckForm` and the bot-check
+- [x] Add the adapter, `turnstile.py`, `BotCheckForm` and the bot-check
   component.
-- [ ] Add the `PendingSignup` model and the email-first signup views,
+- [x] Add the `PendingSignup` model and the email-first signup views,
   templates and emails.
-- [ ] Add allauth templates for login, login by code, logout, and password
+- [x] Add allauth templates for login, login by code, logout, and password
   reset and change, with `site.css` styles.
-- [ ] Add the Profile signal, `is_complete`, the profile view and edit pages,
+- [x] Add the Profile signal, `is_complete`, the profile view and edit pages,
   and the banner.
-- [ ] Add the `purge_pending_signups` command.
-- [ ] Add the email and Turnstile settings to `cloud.py` and `.env.example`,
-  update `infra/README.md` (secrets, purge command, superuser), and add the
-  stage secret values by hand.
-- [ ] Replace the obsolete tests in `accounts/tests.py` and
+- [x] Add the `purge_pending_signups` command.
+- [x] Add the email and Turnstile settings to `cloud.py` and `.env.example`,
+  and update `infra/README.md` (secrets, purge command, superuser).
+- [ ] Add the stage secret values by hand (HiredLabs supplies them) **before**
+  promoting to `staging`; without them the new revision fails at startup.
+- [x] Replace the obsolete tests in `accounts/tests.py` and
   `accounts/test_login_experience.py` (the username-form and
   `registration/`-template tests, and the xfails this design fixes), and add
   the tests below. Leave the `reviewer_view` xfail for BUG-002.
-- [ ] Run the README's *Check your work* command, then open a PR into
+- [x] Run the README's *Check your work* command, then open a PR into
   `develop`.
 
 ## Testing / Verification
@@ -453,8 +454,9 @@ Turnstile is stubbed in tests by mocking `turnstile.verify`.
   - Keeps newer rows and completed rows.
   - `--dry-run` deletes nothing.
 - **Client IP:** the adapter uses the last `X-Forwarded-For` entry.
-- **Works untouched:** nothing in `works` changes, and its existing tests
-  pass as they are.
+- **Works untouched:** nothing in `works`' code changes, and its tests pass.
+  One test helper changed: `make_author` in `works/test_models.py` created
+  the `Profile` itself, which the new signal now does (see Changelog).
 
 **Manual**
 
@@ -498,3 +500,21 @@ None. These were resolved in review on 2026-12-03:
 - 2026-12-03 — Review decisions incorporated into the design. Login by code,
   the purge command and the DES-013, DES-014 and BUG-002 follow-ups were added.
   The works gate and the data migration were removed. Status: Designed.
+- 2026-12-03 — Implementation started (Status: In Progress). Notes from
+  building it against allauth 65.23:
+  - `django.contrib.sites` and `SITE_ID` aren't needed without
+    `socialaccount`; emails name the site directly.
+  - The `request_login_code` form key exists as designed. The per-address
+    signup email limit is a custom `ACCOUNT_RATE_LIMITS` entry
+    (`signup_email: 5/h/key`), because 65.x's `ratelimit.consume` no longer
+    takes an amount and duration.
+  - `ACCOUNT_EMAIL_NOTIFICATIONS = True` turns on the "password changed" and
+    "password reset" notices.
+  - One deviation from "works tests pass as they are": `make_author` in
+    `works/test_models.py` called `Profile.objects.create(user=...)`, which
+    now raises `IntegrityError` because the `post_save` signal already made
+    the Profile. The helper now fetches that Profile. No `works` app code
+    changed.
+  - A user made with `createsuperuser` has no `EmailAddress` row, so their
+    first site login emails a confirmation link (admin login is unaffected).
+    `infra/README.md` says so.

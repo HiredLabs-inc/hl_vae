@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit profile · Veteran Academic Exchange{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Edit profile</h1>
+  <p>Your name is shown where your work is credited.</p>
+  <form method="post" action="{% url 'accounts:profile_edit' %}">
+    {% csrf_token %}
+    {% include "components/form_errors.html" %}
+    {% include "components/form_fields.html" %}
+    <button type="submit" class="button">Save</button>
+  </form>
+  <p><a href="{% url 'accounts:profile_view' %}">Back to my account</a></p>
+</section>
+{% endblock %}

@@ -5,10 +5,12 @@ description = "Veteran Academic Exchange"
 readme = "README.md"
 dependencies = [
   "Django>=5.1,<6.0",
+  "django-allauth>=65.0,<66",
   "django-environ>=0.14,<0.15",
   "google-cloud-secret-manager>=2.32,<3",
   "gunicorn>=26.2,<27",
   "psycopg[binary]>=3.3,<4",
+  "requests>=2.32,<3",
   "whitenoise>=6.8,<7",
 ]
 authors = [

@@ -1,0 +1,6 @@
+{% autoescape off %}Hello from Veteran Academic Exchange!
+
+{% block content %}{% endblock content %}
+
+Questions? Write to info@hiredlabs.org.
+{% endautoescape %}
