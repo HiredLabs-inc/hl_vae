@@ -108,6 +108,9 @@ class EnvConfigTests(SimpleTestCase):
         self.assertEqual(db["ENGINE"], "django.db.backends.sqlite3")
         self.assertEqual(Path(db["NAME"]), settings.BASE_DIR / "db.sqlite3")
         self.assertTrue(dev.SECRET_KEY.startswith("django-insecure-dev-only-"))
+        self.assertEqual(
+            dev.EMAIL_BACKEND, "django.core.mail.backends.console.EmailBackend"
+        )
 
     def test_dev_database_url(self):
         dev = self._load_dev({"DATABASE_URL": "postgres://u:p@h:5432/d"})
