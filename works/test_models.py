@@ -36,7 +36,8 @@ class DimensionTableStrTests(TestCase):
 
 def make_author(username="ada"):
     user = User.objects.create_user(username=username)
-    return Author.objects.create(name=Profile.objects.create(user=user))
+    # accounts creates the Profile with the User (DES-012).
+    return Author.objects.create(name=Profile.objects.get(user=user))
 
 
 class AuthorWorkTests(TestCase):

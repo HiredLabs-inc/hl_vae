@@ -1,27 +1,39 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
-from .forms import UserRegistrationForm
+from .forms import ProfileForm
 from .models import Profile
 
-
-def signup(request):
-    if request.method == "POST":
-        form = UserRegistrationForm(request.POST)
-        if form.is_valid():
-            form.save()
-
-            return redirect("home")
-
-    else:
-        form = UserRegistrationForm()
-    context = {"signup_form": form}
-    return render(request, "registration/signup.html", context)
+# Session flag set when the "complete your profile" banner is dismissed.
+SESSION_BANNER_DISMISSED = "profile_banner_dismissed"
 
 
 @login_required
 def profile_view(request):
-    user_profile = Profile.objects.all().filter(user=request.user).values()
-    context = {"user_profile": user_profile}
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    return render(request, "accounts/profile_view.html", {"profile": profile})
 
-    return render(request, "accounts/profile_view.html", context)
+
+@login_required
+def profile_edit(request):
+    form = ProfileForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Your profile was saved.")
+        return redirect("accounts:profile_view")
+    return render(request, "accounts/profile_edit.html", {"form": form})
+
+
+@require_POST
+def dismiss_profile_banner(request):
+    # Hidden for the rest of this session only.
+    request.session[SESSION_BANNER_DISMISSED] = True
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        next_url = "home"
+    return redirect(next_url)

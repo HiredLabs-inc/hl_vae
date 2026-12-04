@@ -12,6 +12,7 @@ Class-based views
     2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
 Including another URLconf
     1. Import the include() function: from django.urls import include, path
+from django.views.generic import RedirectView
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
@@ -19,12 +20,19 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from works import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls", namespace="accounts")),
+    # One way in: allauth's own signup is closed; send it to ours (DES-012).
+    path(
+        "accounts/signup/",
+        RedirectView.as_view(pattern_name="accounts:signup", query_string=True),
+    ),
+    path("accounts/", include("allauth.urls")),
     path("", views.home_view, name="home"),
     path("about/", views.about_view, name="about"),
     path("works/", views.works_view, name="works"),
