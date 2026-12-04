@@ -16,7 +16,7 @@ infrastructure task, or refactor gets a row here. Bugs are tracked separately in
 
 **Conventions**
 
-- **IDs:** `DES-001`, `DES-002`, … — sequential, never reused. Next free ID: **DES-012**.
+- **IDs:** `DES-001`, `DES-002`, … — sequential, never reused. Next free ID: **DES-015**.
 - **File names:** `<ID>-<kebab-slug>.md`, e.g. `designed/DES-002-settings-split.md`.
 - **Promoting an idea:** copy [`templates/design-template.md`](templates/design-template.md)
   into `designed/`, fill it in, and link it from the row (moving the row to *Designed*).
@@ -91,3 +91,6 @@ DES-006 (done) ─► DES-010 (done)
 | DES-009 | Custom domain: veteranacademicexchange.org | Infrastructure | | 2026-11-08 | Idea |
 | DES-010 | Frontend foundation and home page | Frontend | [doc](archive/DES-010-frontend-foundation-and-home-page.md) | 2026-11-16 | Done |
 | DES-011 | Dimension tables (work types, institutions, subjects, disciplines, topics, publications) | Works | [doc](archive/DES-011-dimension-tables.md) | 2026-11-18 | Done |
+| DES-012 | Signup, login and logout modernization (email as username, Turnstile, email verification, password reset; optional profile) | Accounts | [doc](active/DES-012-signup-login-modernization.md) | 2026-12-03 | In Progress |
+| DES-013 | Profile design: which fields, what makes a profile complete | Accounts | | 2026-12-03 | Idea |
+| DES-014 | Change account email address | Accounts | | 2026-12-03 | Idea |

@@ -1,0 +1,5 @@
+{% extends "account/email/base_message.txt" %}
+{% block content %}{% autoescape off %}Please confirm that this email address belongs to your Veteran Academic Exchange account by opening this link:
+{{ activate_url }}
+
+If this wasn't you, you can ignore this email.{% endautoescape %}{% endblock content %}

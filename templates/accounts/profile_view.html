@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My account · Veteran Academic Exchange{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>My account</h1>
+  <dl class="details">
+    <dt>Email</dt><dd>{{ user.email }}</dd>
+    <dt>Name</dt><dd>{% if profile.is_complete %}{{ user.get_full_name }}{% else %}<em>Not set</em>{% endif %}</dd>
+  </dl>
+  <p><a class="button" href="{% url 'accounts:profile_edit' %}">Edit profile</a></p>
+  <p><a href="{% url 'account_change_password' %}">Change password</a></p>
+</section>
+{% endblock %}

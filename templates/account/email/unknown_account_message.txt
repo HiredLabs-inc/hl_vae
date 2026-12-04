@@ -1,0 +1,7 @@
+{% extends "account/email/base_message.txt" %}
+{% block content %}{% autoescape off %}Someone (hopefully you) tried to log in to Veteran Academic Exchange, or reset a password, with this email address. There's no account with this address.
+
+To create one, sign up here:
+{{ signup_url }}
+
+If this wasn't you, you can ignore this email.{% endautoescape %}{% endblock content %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in · Veteran Academic Exchange{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Log in</h1>
+  <form method="post" action="{% url 'account_login' %}">
+    {% csrf_token %}
+    {% include "components/form_errors.html" %}
+    {% include "components/form_fields.html" %}
+    {{ redirect_field }}
+    <button type="submit" class="button">Log in</button>
+  </form>
+  <p><a href="{% url 'account_request_login_code' %}{% if redirect_field_value %}?{{ redirect_field_name }}={{ redirect_field_value|urlencode }}{% endif %}">Email me a sign-in code</a></p>
+  <p>New here? <a href="{% url 'accounts:signup' %}">Sign up</a></p>
+</section>
+{% endblock %}
