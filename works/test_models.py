@@ -52,4 +52,4 @@ class AuthorWorkTests(TestCase):
         work = Work.objects.create(title="Draft", author=make_author())
         self.assertIs(work.is_published, False)
         self.assertIs(work.is_approved, False)
-        self.assertEqual(work.link, "")
+        self.assertEqual(work.link, None)

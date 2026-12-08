@@ -2,8 +2,7 @@
 review_work permission and Profile.is_reviewer. The password reset tests moved
 to accounts/tests.py with DES-012."""
 
-import pytest
-from django.contrib.auth.models import Permission, User
+from django.contrib.auth.models import Group, Permission, User
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
@@ -13,14 +12,17 @@ from works.models import Work
 from .models import Profile
 
 
-def make_user(username="ada", password="pw-123456", **extra):
-    return User.objects.create_user(username=username, password=password, **extra)
+def make_user(username="ada"):
+    user = User.objects.create_user(username=username)
+    return user
 
 
-def grant_review(user):
-    user.user_permissions.add(Permission.objects.get(codename="review_work"))
-    # Permissions are cached on the instance; refetch so has_perm sees the grant.
-    return User.objects.get(pk=user.pk)
+def add_perms(user):
+    reviewers = Group.objects.create(name="Reviewer")
+    perm = Permission.objects.get(codename="review_work")
+    reviewers.permissions.add(perm)
+    user.groups.add(reviewers)
+    return user
 
 
 class ReviewPermissionTests(TestCase):
@@ -33,7 +35,7 @@ class ReviewPermissionTests(TestCase):
         self.assertFalse(make_user().has_perm("works.review_work"))
 
     def test_granted_user_has_permission(self):
-        self.assertTrue(grant_review(make_user()).has_perm("works.review_work"))
+        self.assertTrue(add_perms(make_user()).has_perm("works.review_work"))
 
     def test_superuser_has_permission(self):
         admin = User.objects.create_superuser("root", "root@example.com", "pw")
@@ -93,7 +95,7 @@ class NavBarTests(TestCase):
 
     def test_logged_in_with_review_permission(self):
         self.assert_links(
-            self.get_home(grant_review(make_user())),
+            self.get_home(add_perms(make_user())),
             shown=[self.logout, self.account, self.submit, self.review],
             hidden=[self.signup, self.login],
         )
@@ -120,20 +122,12 @@ class ReviewerPageAccessTests(TestCase):
     url = reverse("reviewer")
 
     def test_reviewer_can_open_page(self):
-        self.client.force_login(grant_review(make_user()))
+        self.client.force_login(add_perms(make_user()))
         self.assertEqual(self.client.get(self.url).status_code, 200)
 
-    @pytest.mark.xfail(
-        reason="reviewer_view has no permission check; only the nav link is hidden",
-        strict=True,
-    )
     def test_anonymous_is_denied(self):
         self.assertNotEqual(self.client.get(self.url).status_code, 200)
 
-    @pytest.mark.xfail(
-        reason="reviewer_view has no permission check; only the nav link is hidden",
-        strict=True,
-    )
     def test_user_without_permission_is_denied(self):
         self.client.force_login(make_user())
         self.assertNotEqual(self.client.get(self.url).status_code, 200)

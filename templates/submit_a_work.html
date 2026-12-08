@@ -3,6 +3,15 @@
 {% block content %}
 <section class="hero">
   <h1>Submit A Work</h1>
-  <p>Placeholder tagline. Replace when copy is ready.</p>
+  <h3>Veteran Academic Work Submittal Form</h3>
+
+  <form action="" method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit</button>
+    <button type="reset">Reset</button>
+    <a href="{% url 'home' %}">Cancel</a>
+  </form>
+
 </section>
 {% endblock %}
