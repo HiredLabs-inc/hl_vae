@@ -8,9 +8,17 @@ from unittest import mock
 
 import environ
 from django.conf import settings
+from django.contrib.auth.models import Group, User
 from django.core.management import call_command
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase, override_settings
+
+
+def make_user(username="ada"):
+    user = User.objects.create_user(username=username)
+    reviewer = Group.objects.create(name="Reviewer")
+    user.groups.add(reviewer)
+    return user
 
 
 class SmokeTests(TestCase):
@@ -30,11 +38,13 @@ class SmokeTests(TestCase):
         self.assertTemplateUsed(response, "works.html")
 
     def test_submit_a_work_renders_template(self):
+        self.client.force_login(make_user())
         response = self.client.get("/submit_a_work/")
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "submit_a_work.html")
 
     def test_reviewer_renders_template(self):
+        self.client.force_login(make_user())
         response = self.client.get("/reviewer/")
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "reviewer.html")
