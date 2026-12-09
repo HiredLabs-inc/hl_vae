@@ -8,7 +8,7 @@ from unittest import mock
 
 import environ
 from django.conf import settings
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Group, Permission, User
 from django.core.management import call_command
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -17,6 +17,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 def make_user(username="ada"):
     user = User.objects.create_user(username=username)
     reviewer = Group.objects.create(name="Reviewer")
+    reviewer.permissions.add(Permission.objects.get(codename="review_work"))
     user.groups.add(reviewer)
     return user
 
@@ -177,3 +178,10 @@ class EnvConfigTests(SimpleTestCase):
                 check=True,
             )
         self.assertEqual(out.stdout.strip(), "test-only-not-secret")
+
+
+class MigrationTests(TestCase):
+    def test_no_missing_migrations(self):
+        # Fails if a model change (e.g. dropping Profile.is_reviewer) has no
+        # migration, which would leave the column behind in the database.
+        call_command("makemigrations", check=True, dry_run=True, verbosity=0)

@@ -19,7 +19,7 @@ from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from works.models import Author
+from works.models import Work
 
 from . import signup, turnstile
 from .adapter import AccountAdapter
@@ -209,7 +209,7 @@ class SignupCompleteTests(AccountsTestCase):
 
     def test_password_creates_verified_user_with_profile_and_logs_in(self):
         response = self.set_password(self.start(email="Ada@Example.COM"))
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, reverse("accounts:profile_edit"))
         user = User.objects.get()
         self.assertEqual(user.username, "ada@example.com")
         self.assertEqual(user.email, "ada@example.com")
@@ -535,12 +535,12 @@ class ProfileModelTests(TestCase):
         with self.assertRaises(IntegrityError):
             Profile.objects.create(user=make_user())
 
-    def test_deleting_user_deletes_profile_and_author(self):
+    def test_deleting_user_deletes_profile_and_works(self):
         user = make_user()
-        Author.objects.create(name=user.profile)
+        Work.objects.create(title="On Engines", author=user.profile, file="a.pdf")
         user.delete()
         self.assertFalse(Profile.objects.exists())
-        self.assertFalse(Author.objects.exists())
+        self.assertFalse(Work.objects.exists())
 
     def test_is_complete_needs_first_and_last_name(self):
         user = make_user()

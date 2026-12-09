@@ -1,0 +1,171 @@
+"""Submitting a work credits the logged-in user's Profile, and the reviewer
+page is gated by the works.review_work permission."""
+
+import shutil
+import tempfile
+
+from django.contrib.auth.models import AnonymousUser, Permission, User
+from django.core.exceptions import PermissionDenied
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from .forms import WorkForm
+from .models import Work, WorkType
+from .views import is_reviewer
+
+MEDIA_ROOT = tempfile.mkdtemp()
+
+
+def make_user(username="ada", *, complete=True, reviewer=False):
+    names = {"first_name": "Ada", "last_name": "Lovelace"} if complete else {}
+    user = User.objects.create_user(username=username, **names)
+    if reviewer:
+        user.user_permissions.add(Permission.objects.get(codename="review_work"))
+        user = User.objects.get(pk=user.pk)  # clear the permission cache
+    return user
+
+
+def upload(name="paper.pdf"):
+    return SimpleUploadedFile(name, b"%PDF-1.4 test", "application/pdf")
+
+
+@override_settings(MEDIA_ROOT=MEDIA_ROOT)
+class SubmitAWorkViewTests(TestCase):
+    url = reverse("submit_a_work")
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(MEDIA_ROOT, ignore_errors=True)
+
+    def setUp(self):
+        self.work_type = WorkType.objects.create(name="Paper")
+
+    def post(self, **overrides):
+        data = {"title": "On Engines", "work_type": self.work_type.pk, **overrides}
+        data.setdefault("file", upload())
+        return self.client.post(self.url, data)
+
+    def test_anonymous_is_sent_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response,
+            f"{reverse('account_login')}?next={self.url}",
+            fetch_redirect_response=False,
+        )
+
+    def test_get_renders_multipart_form(self):
+        self.client.force_login(make_user())
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "submit_a_work.html")
+        self.assertIsInstance(response.context["form"], WorkForm)
+        self.assertContains(response, 'enctype="multipart/form-data"')
+
+    def test_valid_post_saves_work_credited_to_profile(self):
+        user = make_user()
+        self.client.force_login(user)
+        response = self.post()
+        self.assertRedirects(response, "/", fetch_redirect_response=False)
+        work = Work.objects.get()
+        self.assertEqual(work.title, "On Engines")
+        self.assertEqual(work.author, user.profile)
+        self.assertEqual(work.work_type, self.work_type)
+        self.assertTrue(work.file.name.startswith("uploads/paper"))
+        self.assertIs(work.is_approved, False)
+
+    def test_incomplete_profile_is_sent_to_profile_edit(self):
+        self.client.force_login(make_user(complete=False))
+        response = self.post()
+        self.assertRedirects(
+            response, reverse("accounts:profile_edit"), fetch_redirect_response=False
+        )
+        self.assertFalse(Work.objects.exists())
+
+    def test_missing_file_rerenders_form_with_error(self):
+        self.client.force_login(make_user())
+        response = self.post(file="")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "submit_a_work.html")
+        self.assertIn("file", response.context["form"].errors)
+        self.assertFalse(Work.objects.exists())
+
+    def test_missing_title_rerenders_form_with_error(self):
+        self.client.force_login(make_user())
+        response = self.post(title="")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("title", response.context["form"].errors)
+        self.assertFalse(Work.objects.exists())
+
+    def test_duplicate_link_is_rejected(self):
+        user = make_user()
+        self.client.force_login(user)
+        link = "https://example.com/paper"
+        Work.objects.create(
+            title="First", author=user.profile, file="uploads/a.pdf", link=link
+        )
+        response = self.post(link=link)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("link", response.context["form"].errors)
+        self.assertEqual(Work.objects.count(), 1)
+
+    def test_author_cannot_be_set_through_form(self):
+        self.assertNotIn("author", WorkForm().fields)
+        user = make_user()
+        other = make_user("bob")
+        self.client.force_login(user)
+        self.post(author=other.profile.pk)
+        self.assertEqual(Work.objects.get().author, user.profile)
+
+    def test_approval_flags_not_on_form(self):
+        fields = WorkForm().fields
+        self.assertNotIn("is_approved", fields)
+        self.assertNotIn("is_published", fields)
+
+
+class IsReviewerTests(TestCase):
+    def test_user_with_permission_passes(self):
+        self.assertIs(is_reviewer(make_user(reviewer=True)), True)
+
+    def test_user_without_permission_is_denied(self):
+        with self.assertRaises(PermissionDenied):
+            is_reviewer(make_user())
+
+    def test_anonymous_is_denied(self):
+        with self.assertRaises(PermissionDenied):
+            is_reviewer(AnonymousUser())
+
+    def test_reviewer_group_without_permission_is_denied(self):
+        # Membership in a group named "Reviewer" no longer grants access.
+        user = make_user()
+        user.groups.create(name="Reviewer")
+        with self.assertRaises(PermissionDenied):
+            is_reviewer(user)
+
+
+class ReviewerViewTests(TestCase):
+    url = reverse("reviewer")
+
+    def test_anonymous_is_sent_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response,
+            f"{reverse('account_login')}?next={self.url}",
+            fetch_redirect_response=False,
+        )
+
+    def test_user_without_permission_gets_403(self):
+        self.client.force_login(make_user())
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_reviewer_sees_page(self):
+        self.client.force_login(make_user(reviewer=True))
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "reviewer.html")
+
+    def test_superuser_sees_page(self):
+        admin = User.objects.create_superuser("root", "root@example.com", "pw")
+        self.client.force_login(admin)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
