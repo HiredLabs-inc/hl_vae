@@ -5,19 +5,20 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0003_pendingsignup'),
-        ('works', '0016_alter_work_revised_date'),
+        ("accounts", "0003_pendingsignup"),
+        ("works", "0016_alter_work_revised_date"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='work',
-            name='author',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='accounts.profile'),
+            model_name="work",
+            name="author",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="accounts.profile"
+            ),
         ),
         migrations.DeleteModel(
-            name='Author',
+            name="Author",
         ),
     ]

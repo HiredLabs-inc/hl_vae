@@ -66,9 +66,7 @@ class Work(models.Model):
     link = models.URLField(
         "URL Link", max_length=200, unique=True, blank=True, null=True
     )
-    file = models.FileField(
-        ("Upload File"), upload_to="uploads/", max_length=200
-    )
+    file = models.FileField(("Upload File"), upload_to="uploads/", max_length=200)
     published_date = models.DateField(null=True, blank=True)
     revised_date = models.DateField("Last Revised Date", null=True, blank=True)
     is_published = models.BooleanField(

@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('accounts', '0003_pendingsignup'),
+        ("accounts", "0003_pendingsignup"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='profile',
-            options={'ordering': ['user__last_name', 'user__first_name']},
+            name="profile",
+            options={"ordering": ["user__last_name", "user__first_name"]},
         ),
     ]
