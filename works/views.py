@@ -28,7 +28,7 @@ def works_view(request):
 def submit_a_work_view(request):
     if request.method == "POST":
         if not request.user.profile.is_complete:
-            return redirect("accounts:profile_edit")        
+            return redirect("accounts:profile_edit")
         form = WorkForm(request.POST, request.FILES)
         if form.is_valid():
             work = form.save(commit=False)
@@ -55,5 +55,5 @@ def is_reviewer(user):
 @user_passes_test(is_reviewer)
 def reviewer_view(request):
     if not request.user.has_perm("works.review_work"):
-        return redirect("accounts:profile_edit")        
+        return redirect("accounts:profile_edit")
     return render(request, "reviewer.html")

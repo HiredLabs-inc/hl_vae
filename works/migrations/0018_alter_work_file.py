@@ -4,16 +4,20 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('works', '0017_alter_work_author_delete_author'),
+        ("works", "0017_alter_work_author_delete_author"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='work',
-            name='file',
-            field=models.FileField(default=None, max_length=200, upload_to='uploads/', verbose_name='Upload File'),
+            model_name="work",
+            name="file",
+            field=models.FileField(
+                default=None,
+                max_length=200,
+                upload_to="uploads/",
+                verbose_name="Upload File",
+            ),
             preserve_default=False,
         ),
     ]
