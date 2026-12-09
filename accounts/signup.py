@@ -6,7 +6,8 @@ Ported from hl_main's userprofile/signup.py, without onboarding or reminders.
    "log in or reset your password" email instead; the page looks the same.
 2. signup_sent_view: that page, with Resend and "use a different email".
 3. signup_complete_view: the link -> set a password -> create the verified
-   User and its Profile, log in, go home.
+   User and its Profile, log in, then edit profile.
+4. profile_edit_view: first name, last name, go home.
 """
 
 import logging
@@ -197,7 +198,7 @@ def signup_complete_view(request, token):
         login(
             request, user, backend="allauth.account.auth_backends.AuthenticationBackend"
         )
-        return redirect("home")
+        return redirect("accounts:profile_edit")
     return render(
         request, "account/signup_set_password.html", {"form": form, "email": email}
     )

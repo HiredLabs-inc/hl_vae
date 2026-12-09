@@ -4,10 +4,9 @@ from django.db import models
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    is_reviewer = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["user"]
+        ordering = ["user__last_name", "user__first_name"]
 
     def __str__(self):
         return f"{self.user}"
