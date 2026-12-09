@@ -6,7 +6,6 @@ from django.test import TestCase
 from accounts.models import Profile
 
 from .models import (
-    Author,
     Discipline,
     Institution,
     Publication,
@@ -34,22 +33,73 @@ class DimensionTableStrTests(TestCase):
         self.assertEqual(str(topic), f"Engineering , Civil Engineering , #{topic.id}")
 
 
-def make_author(username="ada"):
-    user = User.objects.create_user(username=username)
+def make_profile(username="ada"):
     # accounts creates the Profile with the User (DES-012).
-    return Author.objects.create(name=Profile.objects.get(user=user))
+    return User.objects.create_user(username=username).profile
 
 
-class AuthorWorkTests(TestCase):
-    def test_author_str(self):
-        self.assertEqual(str(make_author()), "ada")
+def make_work(**fields):
+    if "author" not in fields:
+        fields["author"] = make_profile()
+    fields.setdefault("file", "uploads/paper.pdf")
+    return Work.objects.create(**fields)
 
+
+class WorkTests(TestCase):
     def test_work_str(self):
-        work = Work.objects.create(title="On Engines", author=make_author())
-        self.assertEqual(str(work), "Title: On Engines")
+        self.assertEqual(str(make_work(title="On Engines")), "Title: On Engines")
 
     def test_work_defaults(self):
-        work = Work.objects.create(title="Draft", author=make_author())
+        work = make_work(title="Draft")
         self.assertIs(work.is_published, False)
         self.assertIs(work.is_approved, False)
         self.assertEqual(work.link, None)
+
+    def test_author_is_profile(self):
+        profile = make_profile()
+        work = make_work(title="Draft", author=profile)
+        work.refresh_from_db()
+        self.assertIsInstance(work.author, Profile)
+        self.assertEqual(work.author, profile)
+        self.assertEqual(list(profile.work_set.all()), [work])
+
+    def test_deleting_profile_deletes_works(self):
+        profile = make_profile()
+        make_work(title="Draft", author=profile)
+        profile.delete()
+        self.assertFalse(Work.objects.exists())
+
+    def test_file_is_required(self):
+        field = Work._meta.get_field("file")
+        self.assertFalse(field.blank)
+        self.assertFalse(field.null)
+        self.assertEqual(field.upload_to, "uploads/")
+
+    def test_link_is_optional(self):
+        field = Work._meta.get_field("link")
+        self.assertTrue(field.blank)
+        self.assertTrue(field.null)
+
+    def test_ordered_by_title(self):
+        profile = make_profile()
+        make_work(title="Zebra", author=profile, file="uploads/z.pdf")
+        make_work(title="Apple", author=profile, file="uploads/a.pdf")
+        titles = list(Work.objects.values_list("title", flat=True))
+        self.assertEqual(titles, ["Apple", "Zebra"])
+
+    def test_review_work_permission_declared(self):
+        self.assertIn(("review_work", "Can review works"), Work._meta.permissions)
+
+
+class ProfileOrderingTests(TestCase):
+    def test_profiles_ordered_by_last_then_first_name(self):
+        for username, first, last in [
+            ("c", "Cy", "Young"),
+            ("b", "Bo", "Adams"),
+            ("a", "Al", "Adams"),
+        ]:
+            User.objects.create_user(
+                username=username, first_name=first, last_name=last
+            )
+        names = [str(p) for p in Profile.objects.all()]
+        self.assertEqual(names, ["a", "b", "c"])
