@@ -61,24 +61,12 @@ class Topic(models.Model):
         return f"{self.discipline.name} , {self.subject.name} , #{self.id}"
 
 
-class Author(models.Model):
-    name = models.ForeignKey(Profile, on_delete=models.CASCADE)
-
-    class Meta:
-        ordering = ["name"]
-
-    def __str__(self):
-        return f"{self.name}"
-
-
 class Work(models.Model):
     title = models.CharField(max_length=200)
     link = models.URLField(
         "URL Link", max_length=200, unique=True, blank=True, null=True
     )
-    file = models.FileField(
-        ("Upload File"), upload_to="uploads/", max_length=200, blank=True, null=True
-    )
+    file = models.FileField(("Upload File"), upload_to="uploads/", max_length=200)
     published_date = models.DateField(null=True, blank=True)
     revised_date = models.DateField("Last Revised Date", null=True, blank=True)
     is_published = models.BooleanField(
@@ -88,7 +76,8 @@ class Work(models.Model):
         default=False
     )  # upon approval immediately visible on works
 
-    author = models.ForeignKey(Author, on_delete=models.CASCADE)
+    # author attribute should now be directly linked to Profile
+    author = models.ForeignKey(Profile, on_delete=models.CASCADE)
     topic = models.ForeignKey(Topic, on_delete=models.SET_NULL, null=True)
     institution = models.ForeignKey(
         Institution, on_delete=models.SET_NULL, null=True, blank=True
