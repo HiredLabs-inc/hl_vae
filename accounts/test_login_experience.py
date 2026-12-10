@@ -1,6 +1,6 @@
-"""Login UX from feature/user-login-experience: auth-aware nav bar, the
-review_work permission and Profile.is_reviewer. The password reset tests moved
-to accounts/tests.py with DES-012."""
+"""Login UX from feature/user-login-experience: auth-aware nav bar and the
+review_work permission. The password reset tests moved to accounts/tests.py
+with DES-012."""
 
 from django.contrib.auth.models import Group, Permission, User
 from django.contrib.contenttypes.models import ContentType
@@ -8,8 +8,6 @@ from django.test import TestCase
 from django.urls import reverse
 
 from works.models import Work
-
-from .models import Profile
 
 
 def make_user(username="ada"):
@@ -40,18 +38,6 @@ class ReviewPermissionTests(TestCase):
     def test_superuser_has_permission(self):
         admin = User.objects.create_superuser("root", "root@example.com", "pw")
         self.assertTrue(admin.has_perm("works.review_work"))
-
-
-class ProfileIsReviewerTests(TestCase):
-    def test_defaults_to_false(self):
-        self.assertIs(make_user().profile.is_reviewer, False)
-
-    def test_can_be_set(self):
-        profile = make_user().profile
-        profile.is_reviewer = True
-        profile.save()
-        profile.refresh_from_db()
-        self.assertIs(profile.is_reviewer, True)
 
 
 class NavBarTests(TestCase):
@@ -103,12 +89,6 @@ class NavBarTests(TestCase):
     def test_superuser_sees_review(self):
         admin = User.objects.create_superuser("root", "root@example.com", "pw")
         self.assertContains(self.get_home(admin), self.review)
-
-    def test_is_reviewer_flag_alone_does_not_show_review(self):
-        # Visibility is driven by the permission, not Profile.is_reviewer.
-        user = make_user()
-        Profile.objects.filter(user=user).update(is_reviewer=True)
-        self.assertNotContains(self.get_home(user), self.review)
 
     def test_sign_out_button_logs_out(self):
         self.client.force_login(make_user())
