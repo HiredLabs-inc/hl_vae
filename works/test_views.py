@@ -5,6 +5,7 @@ import shutil
 import tempfile
 
 from django.contrib.auth.models import AnonymousUser, Permission, User
+from django.contrib.messages import get_messages
 from django.core.exceptions import PermissionDenied
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -24,6 +25,10 @@ def make_user(username="ada", *, complete=True, reviewer=False):
         user.user_permissions.add(Permission.objects.get(codename="review_work"))
         user = User.objects.get(pk=user.pk)  # clear the permission cache
     return user
+
+
+def message_texts(response):
+    return [str(m) for m in get_messages(response.wsgi_request)]
 
 
 def upload(name="paper.pdf"):
@@ -67,8 +72,12 @@ class SubmitAWorkViewTests(TestCase):
         user = make_user()
         self.client.force_login(user)
         response = self.post()
-        self.assertRedirects(response, "/", fetch_redirect_response=False)
         work = Work.objects.get()
+        self.assertRedirects(
+            response,
+            reverse("submit_a_work_done", args=[work.pk]),
+            fetch_redirect_response=False,
+        )
         self.assertEqual(work.title, "On Engines")
         self.assertEqual(work.author, user.profile)
         self.assertEqual(work.work_type, self.work_type)
@@ -79,9 +88,48 @@ class SubmitAWorkViewTests(TestCase):
         self.client.force_login(make_user(complete=False))
         response = self.post()
         self.assertRedirects(
-            response, reverse("accounts:profile_edit"), fetch_redirect_response=False
+            response,
+            f"{reverse('accounts:profile_edit')}?next=%2Fsubmit_a_work%2F",
+            fetch_redirect_response=False,
         )
         self.assertFalse(Work.objects.exists())
+
+    def test_incomplete_profile_get_is_sent_to_profile_edit_with_message(self):
+        self.client.force_login(make_user(complete=False))
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response,
+            f"{reverse('accounts:profile_edit')}?next=%2Fsubmit_a_work%2F",
+            fetch_redirect_response=False,
+        )
+        self.assertIn("first and last name", message_texts(response)[0])
+
+    def test_valid_post_shows_confirmation_message_and_page(self):
+        self.client.force_login(make_user())
+        response = self.client.post(
+            self.url,
+            {"title": "On Engines", "work_type": self.work_type.pk, "file": upload()},
+            follow=True,
+        )
+        self.assertTemplateUsed(response, "submit_a_work_done.html")
+        self.assertContains(response, "\u201cOn Engines\u201d has been submitted")
+        self.assertContains(response, "Awaiting review")
+        self.assertContains(response, "Ada Lovelace")
+
+    def test_invalid_post_shows_error_message(self):
+        self.client.force_login(make_user())
+        response = self.post(title="")
+        self.assertEqual(
+            message_texts(response),
+            ["Your work wasn't submitted. Please fix the errors below."],
+        )
+        self.assertContains(response, 'class="field-error"')
+
+    def test_form_uses_date_pickers(self):
+        self.client.force_login(make_user())
+        response = self.client.get(self.url)
+        self.assertContains(response, 'type="date" name="published_date"')
+        self.assertContains(response, 'type="date" name="revised_date"')
 
     def test_missing_file_rerenders_form_with_error(self):
         self.client.force_login(make_user())
@@ -122,6 +170,39 @@ class SubmitAWorkViewTests(TestCase):
         fields = WorkForm().fields
         self.assertNotIn("is_approved", fields)
         self.assertNotIn("is_published", fields)
+
+
+class SubmitAWorkDoneViewTests(TestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.work = Work.objects.create(
+            title="On Engines", author=self.user.profile, file="uploads/a.pdf"
+        )
+        self.url = reverse("submit_a_work_done", args=[self.work.pk])
+
+    def test_anonymous_is_sent_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response,
+            f"{reverse('account_login')}?next={self.url}",
+            fetch_redirect_response=False,
+        )
+
+    def test_author_sees_confirmation(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "On Engines")
+        self.assertContains(response, f'href="{reverse("submit_a_work")}"')
+
+    def test_other_user_gets_404(self):
+        self.client.force_login(make_user("bob"))
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_missing_work_gets_404(self):
+        self.client.force_login(self.user)
+        url = reverse("submit_a_work_done", args=[self.work.pk + 1])
+        self.assertEqual(self.client.get(url).status_code, 404)
 
 
 class IsReviewerTests(TestCase):

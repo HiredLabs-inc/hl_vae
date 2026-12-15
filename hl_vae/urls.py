@@ -37,5 +37,10 @@ urlpatterns = [
     path("about/", views.about_view, name="about"),
     path("works/", views.works_view, name="works"),
     path("submit_a_work/", views.submit_a_work_view, name="submit_a_work"),
+    path(
+        "submit_a_work/<int:pk>/submitted/",
+        views.submit_a_work_done_view,
+        name="submit_a_work_done",
+    ),
     path("reviewer/", views.reviewer_view, name="reviewer"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

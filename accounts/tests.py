@@ -623,6 +623,27 @@ class ProfilePageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["form"].errors)
 
+    def test_edit_returns_to_next(self):
+        url = f"{reverse('accounts:profile_edit')}?next=/submit_a_work/"
+        response = self.client.get(url)
+        self.assertContains(response, 'name="next" value="/submit_a_work/"')
+        response = self.client.post(
+            url,
+            {"first_name": "Ada", "last_name": "Lovelace", "next": "/submit_a_work/"},
+        )
+        self.assertRedirects(response, "/submit_a_work/", fetch_redirect_response=False)
+
+    def test_edit_ignores_offsite_next(self):
+        response = self.client.post(
+            reverse("accounts:profile_edit"),
+            {
+                "first_name": "Ada",
+                "last_name": "Lovelace",
+                "next": "https://evil.test/",
+            },
+        )
+        self.assertRedirects(response, reverse("accounts:profile_view"))
+
 
 # --- purge_pending_signups ---------------------------------------------------
 
