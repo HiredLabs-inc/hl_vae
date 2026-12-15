@@ -20,11 +20,23 @@ def profile_view(request):
 @login_required
 def profile_edit(request):
     form = ProfileForm(request.POST or None, instance=request.user)
+    next_url = _safe_next(request, request.POST.get("next") or request.GET.get("next"))
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Your profile was saved.")
-        return redirect("accounts:profile_view")
-    return render(request, "accounts/profile_edit.html", {"form": form})
+        return redirect(next_url or "accounts:profile_view")
+    return render(
+        request, "accounts/profile_edit.html", {"form": form, "next": next_url}
+    )
+
+
+def _safe_next(request, next_url):
+    """next_url if it points at this site, else an empty string."""
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return next_url
+    return ""
 
 
 @require_POST

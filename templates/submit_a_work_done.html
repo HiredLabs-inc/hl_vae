@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Work submitted · Veteran Academic Exchange{% endblock %}
+{% block content %}
+<section class="form-page">
+  <h1>Work submitted</h1>
+  <p>We've received your work. A reviewer will look at it, and once it's
+    approved it will appear on the <a href="{% url 'works' %}">Works</a> page.</p>
+
+  <dl class="details">
+    <dt>Title</dt>
+    <dd>{{ work.title }}</dd>
+    {% if work.work_type %}<dt>Type</dt><dd>{{ work.work_type.name }}</dd>{% endif %}
+    <dt>Author</dt>
+    <dd>{{ work.author.user.get_full_name }}</dd>
+    {% if work.link %}<dt>Link</dt><dd><a href="{{ work.link }}" rel="noopener">{{ work.link }}</a></dd>{% endif %}
+    <dt>Status</dt>
+    <dd>Awaiting review</dd>
+  </dl>
+
+  <div class="form-actions">
+    <a class="button" href="{% url 'submit_a_work' %}">Submit another work</a>
+    <a href="{% url 'home' %}">Back to home</a>
+  </div>
+</section>
+{% endblock %}
