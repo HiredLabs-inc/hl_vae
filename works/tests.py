@@ -15,7 +15,9 @@ from django.test import SimpleTestCase, TestCase, override_settings
 
 
 def make_user(username="ada"):
-    user = User.objects.create_user(username=username)
+    user = User.objects.create_user(
+        username=username, first_name="Ada", last_name="Lovelace"
+    )
     reviewer = Group.objects.create(name="Reviewer")
     reviewer.permissions.add(Permission.objects.get(codename="review_work"))
     user.groups.add(reviewer)
