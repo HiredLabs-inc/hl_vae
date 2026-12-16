@@ -1,6 +1,6 @@
 # DES-016: Homepage
 
-- **Status:** Designed
+- **Status:** In Progress
 - **Area:** Frontend
 - **Created:** 2026-12-15
 - **Updated:** 2026-12-15
