@@ -95,4 +95,4 @@ DES-006 (done) ─► DES-010 (done)
 | DES-013 | Profile design: which fields, what makes a profile complete | Accounts | | 2026-12-03 | Idea |
 | DES-014 | Change account email address | Accounts | | 2026-12-03 | Idea |
 | DES-016 | Homepage: mission, HiredLabs credit, recent approved works | Frontend | [doc](designed/DES-016-homepage.md) | 2026-12-15 | Designed |
-| DES-017 | Works list: show approved works at `/works/` in place of the dummy data | Works | | 2026-12-15 | Idea |
+| DES-017 | Works list: show approved works at `/works/` | Works | | 2026-12-15 | Idea |
