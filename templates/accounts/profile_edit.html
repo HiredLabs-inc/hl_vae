@@ -6,6 +6,7 @@
   <p>Your name is shown where your work is credited.</p>
   <form method="post" action="{% url 'accounts:profile_edit' %}">
     {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     {% include "components/form_errors.html" %}
     {% include "components/form_fields.html" %}
     <button type="submit" class="button">Save</button>
