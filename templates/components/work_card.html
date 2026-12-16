@@ -1,0 +1,18 @@
+{% comment %}
+One work with its author. Needs `work`, with author__user, institution and
+work_type already selected. Never print `work.author` or its `user`: their
+string form is the author's email address.
+{% endcomment %}
+<article class="work-card">
+  <div>
+    <div class="avatar" aria-hidden="true">{{ work.author.initials }}</div>
+    <p class="work-author">{{ work.author.user.get_full_name|default:"Author not named" }}</p>
+    {% if work.institution %}<p class="work-institution">{{ work.institution.name }}</p>{% endif %}
+  </div>
+  <div class="work-details">
+    <h3>{% if work.link %}<a href="{{ work.link }}">{{ work.title }}</a>{% else %}{{ work.title }}{% endif %}</h3>
+    {% if work.work_type or work.published_date %}
+      <p class="work-meta">{{ work.work_type.name }}{% if work.work_type and work.published_date %}, {% endif %}{{ work.published_date|date:"F Y" }}</p>
+    {% endif %}
+  </div>
+</article>
