@@ -28,7 +28,20 @@ uv run pytest
 
 Use `uv run` for all local commands so they always execute in the synced project environment.
 
-### 4. Check your work before pushing
+### 4. Load starting values (optional)
+
+Adds work types, institutions and publications to a new database:
+
+```bash
+uv run python manage.py migrate
+uv run python manage.py loaddata lookups
+```
+
+The rows have fixed IDs. Loading them again is safe, but on a database that
+already has its own work types, institutions or publications, rows with the same
+IDs are overwritten.
+
+### 5. Check your work before pushing
 
 This runs what CI runs. Locally it formats and fixes; CI only checks:
 

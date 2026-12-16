@@ -1,6 +1,7 @@
 """DES-011: dimension tables."""
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.test import TestCase
 
 from accounts.models import Profile
@@ -103,3 +104,16 @@ class ProfileOrderingTests(TestCase):
             )
         names = [str(p) for p in Profile.objects.all()]
         self.assertEqual(names, ["a", "b", "c"])
+
+
+class LookupsFixtureTests(TestCase):
+    def test_loads_only_lookup_tables_and_can_be_reloaded(self):
+        call_command("loaddata", "lookups", verbosity=0)
+        call_command("loaddata", "lookups", verbosity=0)
+
+        for model in (WorkType, Institution, Publication):
+            with self.subTest(model=model.__name__):
+                self.assertTrue(model.objects.exists())
+        for model in (User, Profile, Work, Topic, Subject, Discipline):
+            with self.subTest(model=model.__name__):
+                self.assertFalse(model.objects.exists())
