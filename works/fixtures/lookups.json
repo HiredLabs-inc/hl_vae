@@ -1,0 +1,177 @@
+[
+  {
+    "model": "works.worktype",
+    "pk": 1,
+    "fields": {
+      "name": "Book"
+    }
+  },
+  {
+    "model": "works.worktype",
+    "pk": 2,
+    "fields": {
+      "name": "Book chapter"
+    }
+  },
+  {
+    "model": "works.worktype",
+    "pk": 3,
+    "fields": {
+      "name": "Conference paper"
+    }
+  },
+  {
+    "model": "works.worktype",
+    "pk": 4,
+    "fields": {
+      "name": "Dissertation"
+    }
+  },
+  {
+    "model": "works.worktype",
+    "pk": 5,
+    "fields": {
+      "name": "Essay"
+    }
+  },
+  {
+    "model": "works.worktype",
+    "pk": 6,
+    "fields": {
+      "name": "Journal article"
+    }
+  },
+  {
+    "model": "works.worktype",
+    "pk": 7,
+    "fields": {
+      "name": "Report"
+    }
+  },
+  {
+    "model": "works.worktype",
+    "pk": 8,
+    "fields": {
+      "name": "Thesis"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 1,
+    "fields": {
+      "name": "Air University"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 2,
+    "fields": {
+      "name": "Arizona State University"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 3,
+    "fields": {
+      "name": "Columbia University"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 4,
+    "fields": {
+      "name": "Howard University"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 5,
+    "fields": {
+      "name": "National Defense University"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 6,
+    "fields": {
+      "name": "Naval Postgraduate School"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 7,
+    "fields": {
+      "name": "Syracuse University"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 8,
+    "fields": {
+      "name": "Texas A&M University"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 9,
+    "fields": {
+      "name": "University of Maryland Global Campus"
+    }
+  },
+  {
+    "model": "works.institution",
+    "pk": 10,
+    "fields": {
+      "name": "University of Southern California"
+    }
+  },
+  {
+    "model": "works.publication",
+    "pk": 1,
+    "fields": {
+      "name": "Armed Forces & Society"
+    }
+  },
+  {
+    "model": "works.publication",
+    "pk": 2,
+    "fields": {
+      "name": "Journal of Military History"
+    }
+  },
+  {
+    "model": "works.publication",
+    "pk": 3,
+    "fields": {
+      "name": "Journal of Veterans Studies"
+    }
+  },
+  {
+    "model": "works.publication",
+    "pk": 4,
+    "fields": {
+      "name": "Military Medicine"
+    }
+  },
+  {
+    "model": "works.publication",
+    "pk": 5,
+    "fields": {
+      "name": "Military Review"
+    }
+  },
+  {
+    "model": "works.publication",
+    "pk": 6,
+    "fields": {
+      "name": "Naval War College Review"
+    }
+  },
+  {
+    "model": "works.publication",
+    "pk": 7,
+    "fields": {
+      "name": "Parameters"
+    }
+  }
+]
