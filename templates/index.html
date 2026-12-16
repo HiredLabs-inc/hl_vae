@@ -1,8 +1,26 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="hero">
-  <h1>Veteran Academic Exchange</h1>
-  <p>Placeholder tagline. Replace when copy is ready.</p>
-</section>
+<div class="home">
+  <section class="home-intro">
+    <h1>Academic work by U.S. military veterans</h1>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+  </section>
+
+  <section class="home-mission">
+    <h2>Why the exchange exists</h2>
+    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.</p>
+    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+  </section>
+
+  <section class="home-works">
+    <div class="home-works-offset"><h2>Recent works</h2></div>
+    {% for work in recent_works %}
+      {% include "components/work_card.html" %}
+    {% empty %}
+      <div class="home-works-offset home-works-empty"><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>
+    {% endfor %}
+    <div class="home-works-offset home-works-more"><a href="{% url 'works' %}">See all approved works</a></div>
+  </section>
+</div>
 {% endblock %}

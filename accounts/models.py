@@ -20,6 +20,12 @@ class Profile(models.Model):
         """
         return bool(self.user.first_name.strip() and self.user.last_name.strip())
 
+    @property
+    def initials(self):
+        """First letters of the user's first and last name, or "" without a name."""
+        names = (self.user.first_name.strip(), self.user.last_name.strip())
+        return "".join(name[:1] for name in names).upper()
+
 
 class PendingSignup(models.Model):
     """An email address that started signup. The User is created only when the

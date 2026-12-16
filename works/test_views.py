@@ -250,3 +250,13 @@ class ReviewerViewTests(TestCase):
         admin = User.objects.create_superuser("root", "root@example.com", "pw")
         self.client.force_login(admin)
         self.assertEqual(self.client.get(self.url).status_code, 200)
+
+
+class WorksViewTests(TestCase):
+    def test_has_no_dummy_data(self):
+        response = self.client.get(reverse("works"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("work_number_1", response.context)
+        self.assertContains(
+            response, "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>"
+        )
