@@ -12,7 +12,13 @@ from .models import Work
 
 # Create your views here.
 def home_view(request):
-    return render(request, "index.html")
+    """Homepage with the three most recently submitted approved works."""
+    recent_works = (
+        Work.objects.filter(is_approved=True)
+        .select_related("author__user", "institution", "work_type")
+        .order_by("-pk")[:3]
+    )
+    return render(request, "index.html", {"recent_works": recent_works})
 
 
 def about_view(request):
@@ -20,11 +26,7 @@ def about_view(request):
 
 
 def works_view(request):
-    # db logic to get all approved works
-    # approved_works = SQL command-- FROM SELECT WHERE
-    approved_works = [1, 2, 3]
-    context = {"work_number_1": approved_works}
-    return render(request, "works.html", context)
+    return render(request, "works.html")
 
 
 def _redirect_to_complete_profile(request):

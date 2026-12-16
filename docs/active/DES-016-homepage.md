@@ -174,12 +174,12 @@ logged-out version.
 
 ## Implementation Plan
 
-- [ ] Add the tokens, font files, header and footer styles; update `base.html`.
-- [ ] Add `Profile.initials` and the `home_view` query.
-- [ ] Build `index.html` and `components/work_card.html`.
-- [ ] Remove the dummy data from `works_view` and `works.html`.
-- [ ] Add the tests below.
-- [ ] Compare with the mockup at 375px and 1280px, and check other pages with
+- [x] Add the tokens, font files, header and footer styles; update `base.html`.
+- [x] Add `Profile.initials` and the `home_view` query.
+- [x] Build `index.html` and `components/work_card.html`.
+- [x] Remove the dummy data from `works_view` and `works.html`.
+- [x] Add the tests below.
+- [x] Compare with the mockup at 375px and 1280px, and check other pages with
   the new shared styles.
 
 ## Testing / Verification
@@ -212,3 +212,4 @@ implementation.
 
 - 2026-12-15 — Created.
 - 2026-12-15 — Rewritten to match the approved mockup: centered top sections, works with avatars, Newsreader, HiredLabs credit in the footer only, Lorem Ipsum body copy, and dummy data removed from `/works/`.
+- 2026-12-15 — Implemented. Newsreader ships as one variable Latin file covering all three weights. The footer's focus outline is white, because `--color-focus` is too faint on ink blue (about 2.5:1).

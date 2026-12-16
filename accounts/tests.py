@@ -531,6 +531,17 @@ class ProfileModelTests(TestCase):
     def test_str_is_username(self):
         self.assertEqual(str(make_user().profile), "ada@example.com")
 
+    def test_initials(self):
+        for first, last, expected in [
+            ("Dana", "Morales", "DM"),
+            (" dana", "morales", "DM"),
+            ("Dana", "", "D"),
+            ("", " ", ""),
+        ]:
+            with self.subTest(first=first, last=last):
+                profile = Profile(user=User(first_name=first, last_name=last))
+                self.assertEqual(profile.initials, expected)
+
     def test_one_profile_per_user(self):
         with self.assertRaises(IntegrityError):
             Profile.objects.create(user=make_user())
