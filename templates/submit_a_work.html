@@ -1,17 +1,19 @@
 {% extends "base.html" %}
-
+{% block title %}Submit a work · Veteran Academic Exchange{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>Submit A Work</h1>
-  <h3>Veteran Academic Work Submittal Form</h3>
+<section class="form-page">
+  <h1>Submit a work</h1>
+  <p class="lede">Share your academic work with the Veteran Academic Exchange.
+    A reviewer will look at it before it appears on the Works page.</p>
 
-  <form action="" method="POST" enctype="multipart/form-data">
+  <form action="{% url 'submit_a_work' %}" method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Submit</button>
-    <button type="reset">Reset</button>
-    <a href="{% url 'home' %}">Cancel</a>
+    {% include "components/form_errors.html" %}
+    {% include "components/form_fields.html" %}
+    <div class="form-actions">
+      <button type="submit" class="button">Submit work</button>
+      <a href="{% url 'home' %}">Cancel</a>
+    </div>
   </form>
-
 </section>
 {% endblock %}
