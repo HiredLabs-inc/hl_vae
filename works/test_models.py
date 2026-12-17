@@ -1,8 +1,9 @@
 """DES-011: dimension tables."""
 
+from allauth.account.models import EmailAddress
 from django.contrib.auth.models import User
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from accounts.models import Profile
 
@@ -117,3 +118,28 @@ class LookupsFixtureTests(TestCase):
         for model in (User, Profile, Work, Topic, Subject, Discipline):
             with self.subTest(model=model.__name__):
                 self.assertFalse(model.objects.exists())
+
+
+class SampleDataFixtureTests(TestCase):
+    # The fixture stores PBKDF2 hashes; test settings only enable MD5.
+    @override_settings(
+        PASSWORD_HASHERS=["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
+    )
+    def test_loads_on_lookups_and_can_be_reloaded(self):
+        for _ in range(2):
+            call_command("loaddata", "lookups", "sample_data", verbosity=0)
+
+        users = User.objects.all()
+        self.assertEqual(users.count(), 3)
+        for user in users:
+            with self.subTest(user=user.username):
+                self.assertTrue(Profile.objects.filter(user=user).exists())
+                self.assertTrue(
+                    EmailAddress.objects.filter(
+                        user=user, email=user.email, verified=True, primary=True
+                    ).exists()
+                )
+                self.assertTrue(user.check_password("password"))
+        self.assertTrue(User.objects.get(username="admin@example.com").is_superuser)
+        self.assertGreaterEqual(Work.objects.filter(is_approved=True).count(), 3)
+        self.assertTrue(Work.objects.filter(is_approved=False).exists())
