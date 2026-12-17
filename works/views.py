@@ -26,9 +26,8 @@ def about_view(request):
 
 
 def works_view(request):
-    all_works = (
-        Work.objects.filter(is_approved=True)
-        .select_related("author__user", "institution", "work_type")
+    all_works = Work.objects.filter(is_approved=True).select_related(
+        "author__user", "institution", "work_type"
     )
     return render(request, "works.html", {"all_works": all_works})
 
