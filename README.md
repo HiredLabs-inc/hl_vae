@@ -41,6 +41,24 @@ The rows have fixed IDs. Loading them again is safe, but on a database that
 already has its own work types, institutions or publications, rows with the same
 IDs are overwritten.
 
+For local development only, `sample_data` adds subjects, disciplines, topics,
+three users and a few works, some approved and some pending review. Never load
+it on stage:
+
+```bash
+uv run python manage.py loaddata lookups sample_data
+```
+
+| Login | Password | Role |
+|---|---|---|
+| `admin@example.com` | `password` | superuser, can use `/admin/` |
+| `author1@example.com` | `password` | author |
+| `author2@example.com` | `password` | author |
+
+Sample works point at `uploads/sample.pdf`, which isn't committed, so their
+download links return 404. To start over, delete `db.sqlite3`, run `migrate`
+and load the fixtures again.
+
 ### 5. Check your work before pushing
 
 This runs what CI runs. Locally it formats and fixes; CI only checks:
