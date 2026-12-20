@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from .forms import WorkForm
-from .models import Reviewer, Work
+from .models import Work
 
 
 # Create your views here.

@@ -64,7 +64,10 @@ class Topic(models.Model):
 class Reviewer(models.Model):
     reviewer = models.ForeignKey(Profile, on_delete=models.CASCADE)
     reviewed_on = models.DateTimeField(null=True, blank=True)
-    is_approved = models.BooleanField(default=False)
+    decision = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.reviewer}"
 
 
 class Work(models.Model):
