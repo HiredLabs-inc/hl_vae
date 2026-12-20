@@ -61,6 +61,12 @@ class Topic(models.Model):
         return f"{self.discipline.name} , {self.subject.name} , #{self.id}"
 
 
+class Reviewer(models.Model):
+    reviewer = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    reviewed_on = models.DateTimeField(null=True, blank=True)
+    is_approved = models.BooleanField(default=False)
+
+
 class Work(models.Model):
     title = models.CharField(max_length=200)
     link = models.URLField(
