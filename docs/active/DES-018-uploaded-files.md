@@ -1,10 +1,10 @@
 # DES-018: Store and serve uploaded files
 
-- **Status:** Designed
+- **Status:** In Progress
 - **Area:** Works, Infrastructure
 - **Created:** 2026-12-21
 - **Updated:** 2026-12-21
-- **Related:** adds the media bucket that [DES-006](../archive/DES-006-static-files.md) and [DES-008](../archive/DES-008-gcp-infrastructure.md) left for the first feature with uploads. Lifts the limit noted in [DES-016](../active/DES-016-homepage.md) that uploaded files aren't linked, and changes where the title on its work card leads.
+- **Related:** adds the media bucket that [DES-006](../archive/DES-006-static-files.md) and [DES-008](../archive/DES-008-gcp-infrastructure.md) left for the first feature with uploads. Lifts the limit noted in [DES-016](DES-016-homepage.md) that uploaded files aren't linked, and changes where the title on its work card leads.
 
 ## Summary
 

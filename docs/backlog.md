@@ -96,4 +96,4 @@ DES-006 (done) ─► DES-010 (done)
 | DES-014 | Change account email address | Accounts | | 2026-12-03 | Idea |
 | DES-016 | Homepage: mission, HiredLabs credit, recent approved works | Frontend | [doc](active/DES-016-homepage.md) | 2026-12-15 | In Progress |
 | DES-017 | Works list: show approved works at `/works/` | Works | | 2026-12-15 | Idea |
-| DES-018 | Store and serve uploaded files (private bucket, access-checked links, PDF checks) | Works, Infrastructure | [doc](designed/DES-018-uploaded-files.md) | 2026-12-21 | Designed |
+| DES-018 | Store and serve uploaded files (private bucket, access-checked links, PDF checks) | Works, Infrastructure | [doc](active/DES-018-uploaded-files.md) | 2026-12-21 | In Progress |
