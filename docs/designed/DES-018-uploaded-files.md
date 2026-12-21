@@ -4,7 +4,7 @@
 - **Area:** Works, Infrastructure
 - **Created:** 2026-12-21
 - **Updated:** 2026-12-21
-- **Related:** adds the media bucket that [DES-006](../archive/DES-006-static-files.md) and [DES-008](../archive/DES-008-gcp-infrastructure.md) left for the first feature with uploads. Lifts the limit noted in [DES-016](../active/DES-016-homepage.md) that uploaded files aren't linked.
+- **Related:** adds the media bucket that [DES-006](../archive/DES-006-static-files.md) and [DES-008](../archive/DES-008-gcp-infrastructure.md) left for the first feature with uploads. Lifts the limit noted in [DES-016](../active/DES-016-homepage.md) that uploaded files aren't linked, and changes where the title on its work card leads.
 
 ## Summary
 
@@ -37,6 +37,7 @@ be opened, and on stage it can't be stored either:
 - Uploaded files survive deploys and restarts, and every instance sees them.
 - Only people allowed to see a work can open its file.
 - Reviewers and readers can open the file from the pages that list works.
+- A work's title is its main link, and leads to the uploaded file by default.
 - Uploads are limited to PDFs of up to 25 MB.
 - Local development and tests need no Google Cloud access.
 
@@ -133,11 +134,26 @@ Files added in Django admin skip these checks, because admin doesn't use
 
 ### Links on the site
 
-- **`components/work_card.html`:** a "Read the paper (PDF)" link below the type
-  and date. The homepage, `/works/` and `/reviewer/` all use this card, so all
-  three get it. The title keeps linking to the external `link` when there is one.
-- **`submit_a_work_done.html`:** a "File" row, so authors can check what they
-  sent.
+The title of a work is its link; there's no separate "Read the paper" link. The
+uploaded file always comes first:
+
+| The work has | Title links to | Second link |
+|---|---|---|
+| A file only | The uploaded file | None |
+| A file and an external link | The uploaded file | "View on external site", below the type and date |
+| An external link only | The external site | None |
+| Neither | Nothing; plain text | None |
+
+Submitting a work still requires a file, so the first two rows are the normal
+cases. The last two cover any older work without one.
+
+- **`components/work_card.html`** follows this table. The homepage, `/works/` and
+  `/reviewer/` all use this card, so all three change together. "View on external
+  site" is smaller than the title, and its accessible name includes the title, so
+  screen reader users can tell one card's link from another's.
+- **`submit_a_work_done.html`:** the title becomes a link to the uploaded file, so
+  authors can check what they sent. The existing "Link" row still shows the
+  external address.
 
 Templates link to the `work_file` URL, never to `work.file.url`. Otherwise every
 card would make a signing request, and the links would expire on open pages.
@@ -149,7 +165,7 @@ card would make a signing request, and the links would expire on open pages.
 | `works/models.py` | `Work.file_visible_to`, no migration |
 | `works/views.py`, `hl_vae/urls.py` | `work_file_view` and its route |
 | `works/forms.py` | `clean_file`, help text, PDF-only picker |
-| `templates/components/work_card.html`, `templates/submit_a_work_done.html` | Links to the file |
+| `templates/components/work_card.html`, `templates/submit_a_work_done.html` | Title links to the file; external link comes second |
 | `hl_vae/settings/cloud.py` | `default` storage |
 | `pyproject.toml`, `uv.lock` | `django-storages[google]` |
 | `infra/terraform/modules/vae-env/` | Bucket, API, roles, output |
@@ -159,11 +175,14 @@ card would make a signing request, and the links would expire on open pages.
 
 | Option | Pros | Cons | Why not |
 |---|---|---|---|
+| Separate "Read the paper (PDF)" link on each card | Says what opens | Two competing links per work; the title led off the site | Rejected in review: the title should be the link |
 | Public bucket | Simplest links, no signing | Anyone with the URL can read unapproved works | Breaks the access rule |
 | Stream files through Django | No signing role; no shareable link | Each download holds one of 8 threads for as long as it takes | Signed links cost one extra role |
 | Mount the bucket as a folder on Cloud Run | No new Python dependency | Django still has to serve the files; network storage behaves unlike a real disk | Solves storage but not serving |
 | Turn on Django's `static()` route on stage | One-line change | Not meant for production, has no access check, and files still disappear | Fixes neither storage nor access |
 | Store files in Postgres | One backup covers everything | Grows a very small database quickly | Wrong tool for files |
+| Accept Word files too | Fewer conversions for authors | Browsers don't open them; needs another check | Decided in review: PDF only |
+| Require login for approved files | Shows who reads what | A barrier to reading published work | Decided in review: open to everyone |
 | Service account key for signing | No signing API call | A long-lived secret to store and rotate | The project uses no keys |
 
 ## Implementation Plan
@@ -193,6 +212,8 @@ second step is skipped:
 - The redirect can't be cached, and `POST` is refused.
 - `WorkForm`: accepts a PDF; rejects a wrong extension, a renamed non-PDF and a
   file over 25 MB.
+- The work card: every row of the link table. "View on external site" appears only
+  when there's both a file and an external link.
 - The work card and confirmation page link to `work_file`, not to `/media/`.
 - `cloud.py`: uses the bucket from the secret, doesn't overwrite files, signs
   through IAM, and fails at import without `GCP_MEDIA_BUCKET`.
@@ -203,6 +224,8 @@ second step is skipped:
 
 - Submit a PDF, then open it as its author and as a reviewer.
 - Open the same address logged out: 404. Approve the work and try again: it opens.
+- On the homepage, `/works/` and `/reviewer/`, a title opens the PDF, and "View on
+  external site" opens the external link.
 - Upload two different files with the same name: each work keeps its own.
 - Deploy again: the files still open.
 - Open a signed link after five minutes, and the bucket address without a
@@ -210,24 +233,14 @@ second step is skipped:
 
 ## Open Questions
 
-Merging this document accepts the proposed answers.
+None. Decided in review on 2026-12-21:
 
-- **Should approved files be open to everyone?** 
-**Answer**
-- Yes, open to everyone
-- **Is PDF the only format?** 
-**Answer**
-- Yes, PDF only
-
-## Other changes from draft
-# Links on the site
-Proposed:
-components/work_card.html: a "Read the paper (PDF)" link below the type and date. The homepage, /works/ and /reviewer/ all use this card, so all three get it. The title keeps linking to the external link when there is one.
-
-Proposal rejected - there should only be one link, and it should be the title of the work. That hyperlink should either be a link to the uploaded file, or a link to an external site. If there are both a link to an external site and an uploaded file, the uploaded file is prioritized, and the external link can have a sub-link labeled, "view on external site", or something similar. The default behavior should be serving uploaded files. 
+- Approved files are open to everyone, without logging in.
+- PDF is the only accepted format.
 
 ## Changelog
 
 - 2026-12-21 — Created.
 - 2026-12-21 — Code blocks replaced with prose.
 - 2026-12-21 - Human reviewed and changes made.
+- 2026-12-21 — Review changes incorporated: both open questions decided, and a work's title is now its main link, to the uploaded file first.
