@@ -168,6 +168,7 @@ card would make a signing request, and the links would expire on open pages.
 | `templates/components/work_card.html`, `templates/submit_a_work_done.html` | Title links to the file; external link comes second |
 | `hl_vae/settings/cloud.py` | `default` storage |
 | `pyproject.toml`, `uv.lock` | `django-storages[google]` |
+| `works/fixtures/files/`, `works/fixtures/sample_data.json`, `works/management/commands/load_sample_data.py`, `README.md` | One PDF per sample work, and a command that loads the sample data and copies the PDFs into storage |
 | `infra/terraform/modules/vae-env/` | Bucket, API, roles, output |
 | `infra/README.md` | `GCP_MEDIA_BUCKET` in the variable catalogue; the bucket in the resource list |
 
@@ -245,3 +246,4 @@ None. Decided in review on 2026-12-21:
 - 2026-12-21 - Human reviewed and changes made.
 - 2026-12-21 — Review changes incorporated: both open questions decided, and a work's title is now its main link, to the uploaded file first.
 - 2026-12-21 — Implemented. Stage's logs for the last 30 days show no submissions and no `PermissionError`, so the storage failure is still unconfirmed there. Listing stage's works with missing files, the rollout and the manual checks remain.
+- 2026-12-21 — From PR review: the sample data now comes with one PDF per work, copied into storage by `load_sample_data`.
