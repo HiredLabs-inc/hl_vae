@@ -188,13 +188,13 @@ card would make a signing request, and the links would expire on open pages.
 ## Implementation Plan
 
 - [ ] Check stage logs for a `PermissionError` on `/submit_a_work/`, and list any
-  works there whose files are missing.
-- [ ] Terraform: API, bucket, roles and output.
-- [ ] Add `django-storages[google]` and the `cloud.py` storage; update the
+  works there whose files are missing. (Logs checked; works not listed yet.)
+- [x] Terraform: API, bucket, roles and output.
+- [x] Add `django-storages[google]` and the `cloud.py` storage; update the
   settings tests and `infra/README.md`.
-- [ ] Add `file_visible_to`, `work_file_view` and the route.
-- [ ] Add the upload checks and the links.
-- [ ] Add the tests below.
+- [x] Add `file_visible_to`, `work_file_view` and the route.
+- [x] Add the upload checks and the links.
+- [x] Add the tests below.
 
 **Rollout order on stage**, done by a human. The new revision won't start if the
 second step is skipped:
@@ -244,3 +244,4 @@ None. Decided in review on 2026-12-21:
 - 2026-12-21 — Code blocks replaced with prose.
 - 2026-12-21 - Human reviewed and changes made.
 - 2026-12-21 — Review changes incorporated: both open questions decided, and a work's title is now its main link, to the uploaded file first.
+- 2026-12-21 — Implemented. Stage's logs for the last 30 days show no submissions and no `PermissionError`, so the storage failure is still unconfirmed there. Listing stage's works with missing files, the rollout and the manual checks remain.
