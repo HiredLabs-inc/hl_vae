@@ -212,12 +212,22 @@ second step is skipped:
 
 Merging this document accepts the proposed answers.
 
-- **Should approved files be open to everyone?** Proposed: yes, without logging
-  in. The alternative is to require an account.
-- **Is PDF the only format?** Proposed: yes, since every browser opens it.
-  Accepting Word files too would need another check and different link text.
+- **Should approved files be open to everyone?** 
+**Answer**
+- Yes, open to everyone
+- **Is PDF the only format?** 
+**Answer**
+- Yes, PDF only
+
+## Other changes from draft
+# Links on the site
+Proposed:
+components/work_card.html: a "Read the paper (PDF)" link below the type and date. The homepage, /works/ and /reviewer/ all use this card, so all three get it. The title keeps linking to the external link when there is one.
+
+Proposal rejected - there should only be one link, and it should be the title of the work. That hyperlink should either be a link to the uploaded file, or a link to an external site. If there are both a link to an external site and an uploaded file, the uploaded file is prioritized, and the external link can have a sub-link labeled, "view on external site", or something similar. The default behavior should be serving uploaded files. 
 
 ## Changelog
 
 - 2026-12-21 — Created.
 - 2026-12-21 — Code blocks replaced with prose.
+- 2026-12-21 - Human reviewed and changes made.
