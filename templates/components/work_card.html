@@ -1,7 +1,8 @@
 {% comment %}
 One work with its author. Needs `work`, with author__user, institution and
 work_type already selected. Never print `work.author` or its `user`: their
-string form is the author's email address.
+string form is the author's email address. Link to the work_file URL, never to
+work.file.url: on Cloud Run that signs a link that soon expires.
 {% endcomment %}
 <article class="work-card">
   <div>
@@ -10,9 +11,12 @@ string form is the author's email address.
     {% if work.institution %}<p class="work-institution">{{ work.institution.name }}</p>{% endif %}
   </div>
   <div class="work-details">
-    <h3>{% if work.link %}<a href="{{ work.link }}">{{ work.title }}</a>{% else %}{{ work.title }}{% endif %}</h3>
+    <h3>{% if work.file %}<a href="{% url 'work_file' work.pk %}">{{ work.title }}</a>{% elif work.link %}<a href="{{ work.link }}">{{ work.title }}</a>{% else %}{{ work.title }}{% endif %}</h3>
     {% if work.work_type or work.published_date %}
       <p class="work-meta">{{ work.work_type.name }}{% if work.work_type and work.published_date %}, {% endif %}{{ work.published_date|date:"F Y" }}</p>
+    {% endif %}
+    {% if work.file and work.link %}
+      <p class="work-external"><a href="{{ work.link }}" aria-label="View on external site: {{ work.title }}">View on external site</a></p>
     {% endif %}
   </div>
 </article>

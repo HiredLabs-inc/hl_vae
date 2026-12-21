@@ -3,8 +3,11 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import PermissionDenied
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
 
 from .forms import WorkForm
 from .models import Work
@@ -30,6 +33,16 @@ def works_view(request):
         "author__user", "institution", "work_type"
     )
     return render(request, "works.html", {"all_works": all_works})
+
+
+@require_safe
+@never_cache  # on Cloud Run the redirect leads to a link that expires
+def work_file_view(request, pk):
+    """Redirect to a work's uploaded file, or 404 if it's not for this visitor."""
+    work = get_object_or_404(Work.objects.select_related("author"), pk=pk)
+    if not work.file or not work.file_visible_to(request.user):
+        raise Http404
+    return redirect(work.file.url)
 
 
 def _redirect_to_complete_profile(request):

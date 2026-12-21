@@ -11,7 +11,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .forms import WorkForm
+from .forms import MAX_FILE_MB, WorkForm
 from .models import Work, WorkType
 from .views import is_reviewer
 
@@ -31,8 +31,8 @@ def message_texts(response):
     return [str(m) for m in get_messages(response.wsgi_request)]
 
 
-def upload(name="paper.pdf"):
-    return SimpleUploadedFile(name, b"%PDF-1.4 test", "application/pdf")
+def upload(name="paper.pdf", content=b"%PDF-1.4 test"):
+    return SimpleUploadedFile(name, content, "application/pdf")
 
 
 @override_settings(MEDIA_ROOT=MEDIA_ROOT)
@@ -139,6 +139,55 @@ class SubmitAWorkViewTests(TestCase):
         self.assertIn("file", response.context["form"].errors)
         self.assertFalse(Work.objects.exists())
 
+    def test_uploaded_file_is_saved_whole(self):
+        self.client.force_login(make_user())
+        self.post(file=upload("PAPER.PDF"))
+        with Work.objects.get().file.open() as saved:
+            self.assertEqual(saved.read(), b"%PDF-1.4 test")
+
+    def test_only_pdfs_are_accepted(self):
+        self.client.force_login(make_user())
+        for file in (
+            upload("paper.docx"),
+            upload(content=b"PK renamed Word file"),
+        ):
+            with self.subTest(name=file.name):
+                response = self.post(file=file)
+                self.assertEqual(
+                    response.context["form"].errors["file"],
+                    ["Upload your work as a PDF file."],
+                )
+        self.assertFalse(Work.objects.exists())
+
+    def test_file_size_limit(self):
+        limit = MAX_FILE_MB * 1024 * 1024
+        for size, errors in (
+            (limit, []),
+            (limit + 1, ["This file is too large. The limit is 25 MB."]),
+        ):
+            with self.subTest(size=size):
+                file = upload()
+                file.size = size
+                form = WorkForm(
+                    {"title": "On Engines", "work_type": self.work_type.pk},
+                    {"file": file},
+                )
+                self.assertEqual(form.errors.get("file", []), errors)
+
+    def test_existing_file_is_kept_when_editing(self):
+        work = Work(title="On Engines", file="uploads/old.docx")
+        form = WorkForm(
+            {"title": "On Engines", "work_type": self.work_type.pk}, instance=work
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["file"], "uploads/old.docx")
+
+    def test_file_picker_offers_only_pdfs(self):
+        self.client.force_login(make_user())
+        response = self.client.get(self.url)
+        self.assertContains(response, 'accept=".pdf,application/pdf"')
+        self.assertContains(response, "as a PDF of up to 25 MB.")
+
     def test_missing_title_rerenders_form_with_error(self):
         self.client.force_login(make_user())
         response = self.post(title="")
@@ -192,7 +241,11 @@ class SubmitAWorkDoneViewTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "On Engines")
+        file_url = reverse("work_file", args=[self.work.pk])
+        self.assertContains(
+            response, f'<dd><a href="{file_url}">On Engines</a></dd>', html=True
+        )
+        self.assertNotContains(response, "/media/")
         self.assertContains(response, f'href="{reverse("submit_a_work")}"')
 
     def test_other_user_gets_404(self):
@@ -203,6 +256,65 @@ class SubmitAWorkDoneViewTests(TestCase):
         self.client.force_login(self.user)
         url = reverse("submit_a_work_done", args=[self.work.pk + 1])
         self.assertEqual(self.client.get(url).status_code, 404)
+
+
+class WorkFileViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = make_user()
+        cls.visitors = {
+            "anonymous": None,
+            "other user": make_user("bob"),
+            "author": cls.author,
+            "reviewer": make_user("rex", reviewer=True),
+        }
+
+    def make_work(self, **fields):
+        fields.setdefault("file", "uploads/a.pdf")
+        return Work.objects.create(
+            title="On Engines", author=self.author.profile, **fields
+        )
+
+    def get(self, work, user=None):
+        self.client.logout()
+        if user:
+            self.client.force_login(user)
+        return self.client.get(reverse("work_file", args=[work.pk]))
+
+    def assert_opens(self, response):
+        self.assertRedirects(
+            response, "/media/uploads/a.pdf", fetch_redirect_response=False
+        )
+
+    def test_approved_file_opens_for_everyone(self):
+        work = self.make_work(is_approved=True)
+        for name, user in self.visitors.items():
+            with self.subTest(visitor=name):
+                self.assert_opens(self.get(work, user))
+
+    def test_unapproved_file_opens_only_for_author_and_reviewers(self):
+        work = self.make_work()
+        for name in ("author", "reviewer"):
+            with self.subTest(visitor=name):
+                self.assert_opens(self.get(work, self.visitors[name]))
+        for name in ("anonymous", "other user"):
+            with self.subTest(visitor=name):
+                self.assertEqual(self.get(work, self.visitors[name]).status_code, 404)
+
+    def test_missing_work_or_file_gets_404(self):
+        work = self.make_work(is_approved=True, file="")
+        self.assertEqual(self.get(work).status_code, 404)
+        work.pk += 1
+        self.assertEqual(self.get(work).status_code, 404)
+
+    def test_redirect_is_not_cached(self):
+        response = self.get(self.make_work(is_approved=True))
+        self.assertIn("no-store", response["Cache-Control"])
+
+    def test_only_get_and_head_are_allowed(self):
+        url = reverse("work_file", args=[self.make_work(is_approved=True).pk])
+        self.assert_opens(self.client.head(url))
+        self.assertEqual(self.client.post(url).status_code, 405)
 
 
 class IsReviewerTests(TestCase):
