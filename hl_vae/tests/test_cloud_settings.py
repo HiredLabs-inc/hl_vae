@@ -4,10 +4,12 @@ import importlib
 import os
 import subprocess
 import sys
+from datetime import timedelta
 from unittest import mock
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+from django.core.files.storage import storages
 from django.test import SimpleTestCase
 
 from hl_vae import cloudrun
@@ -28,6 +30,7 @@ SECRET = {
     "GCP_CLOUDSQL_USER": "vae",
     "GCP_CLOUDSQL_PASSWORD": "pw",
     "GCP_CLOUDSQL_PRIVATE_IP": "10.0.32.9",
+    "GCP_MEDIA_BUCKET": "hl-vae-stage-media",
     "CLOUDRUN_SERVICE_URL": "https://vae-stage-web-abc123-uw.a.run.app/",
     "ALLOWED_HOSTS": "",
     "EMAIL_HOST_USER": "info@hiredlabs.org",
@@ -208,7 +211,25 @@ class CloudSettingsTests(SimpleTestCase):
         for mod in (build, cloud):
             self.assertEqual(mod.STATIC_ROOT, base.STATIC_ROOT)
             self.assertEqual(mod.STATICFILES_DIRS, base.STATICFILES_DIRS)
-            self.assertEqual(mod.STORAGES, base.STORAGES)
+            self.assertEqual(mod.STORAGES["staticfiles"], base.STORAGES["staticfiles"])
+
+    def test_uploads_go_to_the_private_bucket(self):
+        cloud, _, _ = self._load()
+        # Building the backend also checks that it knows every option.
+        storage = storages.create_storage(cloud.STORAGES["default"])
+        self.assertEqual(type(storage).__name__, "GoogleCloudStorage")
+        self.assertEqual(storage.bucket_name, "hl-vae-stage-media")
+        self.assertEqual(storage.expiration, timedelta(minutes=5))
+        self.assertIs(storage.querystring_auth, True)
+        self.assertIs(storage.iam_sign_blob, True)
+        self.assertIs(storage.file_overwrite, False)
+
+    def test_missing_media_bucket_fails_at_import(self):
+        secret = {k: v for k, v in SECRET.items() if k != "GCP_MEDIA_BUCKET"}
+        with self.assertRaisesMessage(
+            ImproperlyConfigured, "Set the GCP_MEDIA_BUCKET environment variable"
+        ):
+            self._load(secret=secret)
 
 
 class BuildSettingsTests(SimpleTestCase):

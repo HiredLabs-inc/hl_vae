@@ -36,6 +36,7 @@ urlpatterns = [
     path("", views.home_view, name="home"),
     path("about/", views.about_view, name="about"),
     path("works/", views.works_view, name="works"),
+    path("works/<int:pk>/file/", views.work_file_view, name="work_file"),
     path("submit_a_work/", views.submit_a_work_view, name="submit_a_work"),
     path(
         "submit_a_work/<int:pk>/submitted/",

@@ -24,6 +24,11 @@ output "sql_private_ip" {
   value = google_sql_database_instance.db.private_ip_address
 }
 
+# GCP_MEDIA_BUCKET in the app secret.
+output "media_bucket" {
+  value = google_storage_bucket.media.name
+}
+
 output "secret_name" {
   value = google_secret_manager_secret.app_env.secret_id
 }

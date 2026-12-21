@@ -1,10 +1,10 @@
 # DES-018: Store and serve uploaded files
 
-- **Status:** Designed
+- **Status:** In Progress
 - **Area:** Works, Infrastructure
 - **Created:** 2026-12-21
 - **Updated:** 2026-12-21
-- **Related:** adds the media bucket that [DES-006](../archive/DES-006-static-files.md) and [DES-008](../archive/DES-008-gcp-infrastructure.md) left for the first feature with uploads. Lifts the limit noted in [DES-016](../active/DES-016-homepage.md) that uploaded files aren't linked, and changes where the title on its work card leads.
+- **Related:** adds the media bucket that [DES-006](../archive/DES-006-static-files.md) and [DES-008](../archive/DES-008-gcp-infrastructure.md) left for the first feature with uploads. Lifts the limit noted in [DES-016](DES-016-homepage.md) that uploaded files aren't linked, and changes where the title on its work card leads.
 
 ## Summary
 
@@ -168,6 +168,7 @@ card would make a signing request, and the links would expire on open pages.
 | `templates/components/work_card.html`, `templates/submit_a_work_done.html` | Title links to the file; external link comes second |
 | `hl_vae/settings/cloud.py` | `default` storage |
 | `pyproject.toml`, `uv.lock` | `django-storages[google]` |
+| `works/fixtures/files/`, `works/fixtures/sample_data.json`, `works/management/commands/load_sample_data.py`, `README.md` | One PDF per sample work, and a command that loads the sample data and copies the PDFs into storage |
 | `infra/terraform/modules/vae-env/` | Bucket, API, roles, output |
 | `infra/README.md` | `GCP_MEDIA_BUCKET` in the variable catalogue; the bucket in the resource list |
 
@@ -188,13 +189,13 @@ card would make a signing request, and the links would expire on open pages.
 ## Implementation Plan
 
 - [ ] Check stage logs for a `PermissionError` on `/submit_a_work/`, and list any
-  works there whose files are missing.
-- [ ] Terraform: API, bucket, roles and output.
-- [ ] Add `django-storages[google]` and the `cloud.py` storage; update the
+  works there whose files are missing. (Logs checked; works not listed yet.)
+- [x] Terraform: API, bucket, roles and output.
+- [x] Add `django-storages[google]` and the `cloud.py` storage; update the
   settings tests and `infra/README.md`.
-- [ ] Add `file_visible_to`, `work_file_view` and the route.
-- [ ] Add the upload checks and the links.
-- [ ] Add the tests below.
+- [x] Add `file_visible_to`, `work_file_view` and the route.
+- [x] Add the upload checks and the links.
+- [x] Add the tests below.
 
 **Rollout order on stage**, done by a human. The new revision won't start if the
 second step is skipped:
@@ -244,3 +245,5 @@ None. Decided in review on 2026-12-21:
 - 2026-12-21 — Code blocks replaced with prose.
 - 2026-12-21 - Human reviewed and changes made.
 - 2026-12-21 — Review changes incorporated: both open questions decided, and a work's title is now its main link, to the uploaded file first.
+- 2026-12-21 — Implemented. Stage's logs for the last 30 days show no submissions and no `PermissionError`, so the storage failure is still unconfirmed there. Listing stage's works with missing files, the rollout and the manual checks remain.
+- 2026-12-21 — From PR review: the sample data now comes with one PDF per work, copied into storage by `load_sample_data`.

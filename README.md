@@ -41,12 +41,14 @@ The rows have fixed IDs. Loading them again is safe, but on a database that
 already has its own work types, institutions or publications, rows with the same
 IDs are overwritten.
 
-For local development only, `sample_data` adds subjects, disciplines, topics,
-three users and a few works, some approved and some pending review. Never load
-it on stage:
+For local development only, `load_sample_data` adds subjects, disciplines,
+topics, three users and a few works, some approved and some pending review. It
+loads the `lookups` and `sample_data` fixtures, then copies each work's PDF from
+`works/fixtures/files/` into `media/uploads/samples/`. It refuses to run with
+`DEBUG` off, so it can't be run on stage:
 
 ```bash
-uv run python manage.py loaddata lookups sample_data
+uv run python manage.py load_sample_data
 ```
 
 | Login | Password | Role |
@@ -55,9 +57,9 @@ uv run python manage.py loaddata lookups sample_data
 | `author1@example.com` | `password` | author |
 | `author2@example.com` | `password` | author |
 
-Sample works point at `uploads/sample.pdf`, which isn't committed, so their
-download links return 404. To start over, delete `db.sqlite3`, run `migrate`
-and load the fixtures again.
+Loading the `sample_data` fixture with `loaddata` doesn't copy the PDFs, so the
+works' titles lead to a 404 until `load_sample_data` is run. To start over,
+delete `db.sqlite3`, run `migrate` and run `load_sample_data` again.
 
 ### 5. Check your work before pushing
 
