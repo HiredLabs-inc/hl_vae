@@ -4,7 +4,7 @@ from .models import (
     Discipline,
     Institution,
     Publication,
-    Reviewer,
+    Review,
     Subject,
     Topic,
     Work,
@@ -18,4 +18,4 @@ admin.site.register(Topic)
 admin.site.register(Subject)
 admin.site.register(Discipline)
 admin.site.register(Work)
-admin.site.register(Reviewer)
+admin.site.register(Review)
