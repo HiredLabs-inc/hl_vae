@@ -16,7 +16,7 @@ infrastructure task, or refactor gets a row here. Bugs are tracked separately in
 
 **Conventions**
 
-- **IDs:** `DES-001`, `DES-002`, … — sequential, never reused. Next free ID: **DES-018**.
+- **IDs:** `DES-001`, `DES-002`, … — sequential, never reused. Next free ID: **DES-019**.
 - **File names:** `<ID>-<kebab-slug>.md`, e.g. `designed/DES-002-settings-split.md`.
 - **Promoting an idea:** copy [`templates/design-template.md`](templates/design-template.md)
   into `designed/`, fill it in, and link it from the row (moving the row to *Designed*).
@@ -96,3 +96,4 @@ DES-006 (done) ─► DES-010 (done)
 | DES-014 | Change account email address | Accounts | | 2026-12-03 | Idea |
 | DES-016 | Homepage: mission, HiredLabs credit, recent approved works | Frontend | [doc](active/DES-016-homepage.md) | 2026-12-15 | In Progress |
 | DES-017 | Works list: show approved works at `/works/` | Works | | 2026-12-15 | Idea |
+| DES-018 | Store and serve uploaded files (private bucket, access-checked links, PDF checks) | Works, Infrastructure | [doc](designed/DES-018-uploaded-files.md) | 2026-12-21 | Designed |
