@@ -13,6 +13,7 @@ secret can't turn them off. Static settings are inherited from base.py and
 must not be overridden here (DES-006).
 """
 
+from datetime import timedelta
 from urllib.parse import urlparse
 
 from hl_vae.cloudrun import deterministic_host, load_app_env
@@ -60,6 +61,23 @@ DATABASES = {
         "CONN_MAX_AGE": 60,
         "CONN_HEALTH_CHECKS": True,
     }
+}
+
+# Uploaded files go to a private bucket; Cloud Run's own disk doesn't last.
+STORAGES = {
+    **STORAGES,
+    "default": {
+        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
+        "OPTIONS": {
+            "bucket_name": env("GCP_MEDIA_BUCKET"),
+            # work.file.url is a signed link, valid for this long.
+            "expiration": timedelta(minutes=5),
+            # Sign through Google's IAM API: there's no service account key.
+            "iam_sign_blob": True,
+            # Two uploads with the same name must not replace each other.
+            "file_overwrite": False,
+        },
+    },
 }
 
 # Email: Google Workspace SMTP, sending as info@hiredlabs.org (DES-012).
