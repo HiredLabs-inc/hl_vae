@@ -95,3 +95,21 @@ class Work(models.Model):
 
     def __str__(self):
         return f"Title: {self.title}"
+
+
+class Review(models.Model):
+    reviewer = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    reviewed_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    work_reviewed = models.ForeignKey(Work, on_delete=models.CASCADE)
+    status = models.CharField(
+        choices=(
+            ("Approved", "Approved"),
+            ("In Progress", "In Progress"),
+            ("Not Approved", "Not Approved"),
+        ),
+        max_length=12,
+        default="In Progress",
+    )
+
+    def __str__(self):
+        return f"{self.reviewer}"

@@ -88,4 +88,14 @@ def is_reviewer(user):
 def reviewer_view(request):
     if not request.user.has_perm("works.review_work"):
         return redirect("accounts:profile_edit")
-    return render(request, "reviewer.html")
+    else:
+        unapproved_works = Work.objects.filter(is_approved=False).select_related(
+            "author__user", "institution", "work_type"
+        )
+    return render(request, "reviewer.html", {"unapproved_works": unapproved_works})
+
+
+@login_required
+@user_passes_test(is_reviewer)
+def in_review(request, pk):
+    pass
