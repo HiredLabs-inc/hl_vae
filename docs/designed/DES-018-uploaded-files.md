@@ -53,13 +53,11 @@ be opened, and on stage it can't be stored either:
 
 ### How a file is opened
 
-```
-Browser ── GET /works/12/file/ ──► Django: may this person see work 12?
-                                     ├─ no  ─► 404
-                                     └─ yes ─► 302 to work.file.url
-                                                 ├─ stage: signed link, 5 minutes ─► private bucket
-                                                 └─ local: /media/uploads/… ─► runserver
-```
+1. The browser asks for `/works/<id>/file/`.
+2. Django checks whether this person may see the work. If not, they get a 404.
+3. If so, Django redirects to the file. On stage that's a signed link to the
+   private bucket, valid for five minutes. Locally it's the `/media/` address
+   that `runserver` serves.
 
 The view is the same everywhere; only the storage behind `work.file.url`
 differs. The file doesn't pass through Django on stage, so slow downloads don't
@@ -76,32 +74,12 @@ hold any of gunicorn's 8 threads.
 A refusal is a 404, not a 403, so it doesn't reveal that the work exists.
 `submit_a_work_done_view` already does this.
 
-The rule lives on the model, so other views can reuse it:
+The rule lives in one method on `Work`, `file_visible_to`, so other views can
+reuse it. The new view, `work_file_view`, looks up the work, applies that rule
+and redirects. It accepts only `GET` and `HEAD` requests, and a work with no file
+is also a 404.
 
-```python
-# works/models.py, on Work
-def file_visible_to(self, user):
-    """Whether `user`, who may be anonymous, can open the uploaded file."""
-    return (
-        self.is_approved
-        or self.author.user_id == user.pk
-        or user.has_perm("works.review_work")
-    )
-```
-
-```python
-# works/views.py, routed at works/<int:pk>/file/ as "work_file"
-@require_safe
-@never_cache
-def work_file_view(request, pk):
-    """Redirect to a work's uploaded file, if the visitor may see it."""
-    work = get_object_or_404(Work.objects.select_related("author"), pk=pk)
-    if not work.file or not work.file_visible_to(request.user):
-        raise Http404
-    return redirect(work.file.url)
-```
-
-`never_cache` matters: a cached redirect would point at an expired link.
+The redirect must never be cached: a cached one would point at an expired link.
 
 A signed link works for anyone who has it until it expires. Five minutes is
 enough to start a download and limits how far a forwarded link travels.
@@ -110,27 +88,13 @@ Withdrawing approval stops new links at once and old ones within five minutes.
 ### Storage settings
 
 `base.py` keeps `FileSystemStorage` as the default, so dev, test and build don't
-change. `cloud.py` replaces only the `default` entry:
+change. `cloud.py` replaces only the `default` entry, with the Google Cloud
+Storage backend from `django-storages`, and leaves the static files entry alone.
 
-```python
-# cloud.py
-STORAGES = {
-    **STORAGES,
-    "default": {
-        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
-        "OPTIONS": {
-            "bucket_name": env("GCP_MEDIA_BUCKET"),
-            "file_overwrite": False,
-            "expiration": timedelta(minutes=5),
-            "iam_sign_blob": True,
-        },
-    },
-}
-```
-
-- **`file_overwrite: False` is required.** The default is `True`, so two people
-  uploading `paper.pdf` would leave both works with the second file.
-- **`iam_sign_blob: True`** signs links through Google's IAM API. The app has no
+- **Links expire after five minutes.** The backend's default is a day.
+- **Overwriting must be turned off** (`file_overwrite`). It's on by default, so two
+  people uploading `paper.pdf` would leave both works with the second file.
+- **Links are signed through Google's IAM API** (`iam_sign_blob`). The app has no
   service account key, and this avoids creating one.
 - **New dependency:** `django-storages[google]>=1.14.6,<2`.
 - **`GCP_MEDIA_BUCKET`** goes in the `vae-stage-app-env` secret with the other
@@ -256,3 +220,4 @@ Merging this document accepts the proposed answers.
 ## Changelog
 
 - 2026-12-21 — Created.
+- 2026-12-21 — Code blocks replaced with prose.
