@@ -1,6 +1,6 @@
 # One VAE environment (DES-008) in its own project, attached to a Shared VPC.
 # Forked from hl_main's modules/hl-env and trimmed: no worker service, Cloud
-# Tasks, media bucket, reminder job or Vertex AI. Cloud Build owns the
+# Tasks, reminder job or Vertex AI. Cloud Build owns the
 # container image; Terraform owns everything else.
 
 locals {
@@ -16,6 +16,7 @@ locals {
     "secretmanager.googleapis.com",
     "servicenetworking.googleapis.com",
     "sqladmin.googleapis.com",
+    "storage.googleapis.com",
   ]
   # Deployed until the first Cloud Build run replaces it.
   placeholder_image = "us-docker.pkg.dev/cloudrun/container/hello"
@@ -150,6 +151,32 @@ resource "google_secret_manager_secret_iam_member" "app_env_managers" {
   secret_id = google_secret_manager_secret.app_env.secret_id
   role      = each.value.role
   member    = each.value.member
+}
+
+# --- Uploaded files ---------------------------------------------------------
+
+# Private. The app checks who's asking, then redirects to a short-lived signed
+# link. Without force_destroy, Terraform won't delete it while it holds files.
+resource "google_storage_bucket" "media" {
+  project                     = var.project_id
+  name                        = "${var.project_id}-media"
+  location                    = var.region
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  depends_on                  = [google_project_service.apis]
+}
+
+resource "google_storage_bucket_iam_member" "app_media" {
+  bucket = google_storage_bucket.media.name
+  role   = "roles/storage.objectUser"
+  member = google_service_account.app.member
+}
+
+# Lets the runtime sign links as itself through the IAM API, without a key.
+resource "google_service_account_iam_member" "app_signs_as_itself" {
+  service_account_id = google_service_account.app.name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = google_service_account.app.member
 }
 
 # --- Cloud SQL --------------------------------------------------------------

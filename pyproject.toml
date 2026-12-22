@@ -7,6 +7,7 @@ dependencies = [
   "Django>=5.1,<6.0",
   "django-allauth>=65.0,<66",
   "django-environ>=0.14,<0.15",
+  "django-storages[google]>=1.14.6,<2",
   "google-cloud-secret-manager>=2.32,<3",
   "gunicorn>=26.2,<27",
   "psycopg[binary]>=3.3,<4",

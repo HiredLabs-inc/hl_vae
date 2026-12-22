@@ -8,7 +8,7 @@
 
   <dl class="details">
     <dt>Title</dt>
-    <dd>{{ work.title }}</dd>
+    <dd>{% if work.file %}<a href="{% url 'work_file' work.pk %}">{{ work.title }}</a>{% else %}{{ work.title }}{% endif %}</dd>
     {% if work.work_type %}<dt>Type</dt><dd>{{ work.work_type.name }}</dd>{% endif %}
     <dt>Author</dt>
     <dd>{{ work.author.user.get_full_name }}</dd>

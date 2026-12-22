@@ -7,7 +7,7 @@ VAE's one hosted environment, **stage**, on Google Cloud (DES-008 in the
 |---|---|
 | `BOOTSTRAP.md` | One-time setup, done by hand before the first apply |
 | `terraform/shared` | Shared VPC attachment of `hl-vae-stage`, the org-policy override for public Cloud Run, the `vae-images` Artifact Registry repo |
-| `terraform/modules/vae-env` | One environment: APIs, service accounts, Cloud SQL, the secret container, Cloud Run web and jobs, nightly SQL stop, deploy trigger. Forked from hl_main's `hl-env` and trimmed |
+| `terraform/modules/vae-env` | One environment: APIs, service accounts, Cloud SQL, the media bucket, the secret container, Cloud Run web and jobs, nightly SQL stop, deploy trigger. Forked from hl_main's `hl-env` and trimmed |
 | `terraform/envs/stage` | The stage root (`hl-vae-stage`) |
 | `cloudbuild/deploy.yaml` | Build → push → start SQL → migrate → deploy. A push to `staging` runs it |
 
@@ -39,6 +39,7 @@ VAE's one hosted environment, **stage**, on Google Cloud (DES-008 in the
 | Web | `vae-stage-web` | Public on its `run.app` URLs (`invoker_iam_disabled`), 0–3 instances, 1 CPU, 512Mi, Direct VPC egress on `subnet-staging-1` |
 | Jobs | `vae-stage-migrate`, `vae-stage-manage` | `migrate` runs on every deploy; `manage` runs any management command |
 | Database | `vae-stage-sql`, database `vae`, user `vae` | Postgres 15, db-f1-micro, 10 GB HDD, private IP only. Stopped nightly at 02:00 PT, started by deploys |
+| Uploaded files | `hl-vae-stage-media` | Private bucket, read and written only by `vae-stage-app`. Files open through signed links that last five minutes |
 | Secret | `vae-stage-app-env` | `.env`-format blob read by `hl_vae/settings/cloud.py` |
 | Service accounts | `vae-stage-app`, `vae-stage-deploy`, `vae-stage-sql-scheduler` | Runtime, Cloud Build deployer, nightly stop |
 | Images | `us-west1-docker.pkg.dev/hl-vae-stage/vae-images/vae` | Tags `:<short sha>` and `:stage` |
@@ -79,6 +80,7 @@ Then, using the values from `terraform output env`:
    GCP_CLOUDSQL_USER=vae
    GCP_CLOUDSQL_PASSWORD=        # from step 1
    GCP_CLOUDSQL_PRIVATE_IP=      # output sql_private_ip
+   GCP_MEDIA_BUCKET=             # output media_bucket
    CLOUDRUN_SERVICE_URL=         # output web_url
    ALLOWED_HOSTS=                # empty on stage
    EMAIL_HOST_USER=              # info@hiredlabs.org (from HiredLabs)
@@ -194,6 +196,7 @@ the same change that starts reading it.
 | `GCP_CLOUDSQL_USER` | `cloud.py` | — | blob: `vae` | no | yes |
 | `GCP_CLOUDSQL_PASSWORD` | `cloud.py` | — | blob | **yes** | yes |
 | `GCP_CLOUDSQL_PRIVATE_IP` | `cloud.py` | — | blob (output `sql_private_ip`) | no | yes |
+| `GCP_MEDIA_BUCKET` | `cloud.py` | — (dev keeps uploads in `media/`) | blob: `hl-vae-stage-media` (output `media_bucket`) | no | yes |
 | `CLOUDRUN_SERVICE_URL` | `cloud.py` | — | blob (output `web_url`) | no | no (the deterministic host is still added) |
 | `ALLOWED_HOSTS` | `dev.py`, `cloud.py` | optional; default `localhost,127.0.0.1,[::1]` | blob, empty on stage | no | no |
 | `EMAIL_HOST_USER` | `cloud.py` | — (dev prints email to the console) | blob: `info@hiredlabs.org` | no | yes |

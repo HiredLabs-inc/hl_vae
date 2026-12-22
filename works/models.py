@@ -96,6 +96,14 @@ class Work(models.Model):
     def __str__(self):
         return f"Title: {self.title}"
 
+    def file_visible_to(self, user):
+        """Whether `user`, who may be anonymous, may open the uploaded file."""
+        return (
+            self.is_approved
+            or self.author.user_id == user.pk
+            or user.has_perm("works.review_work")
+        )
+
 
 class Review(models.Model):
     reviewer = models.ForeignKey(Profile, on_delete=models.CASCADE)

@@ -184,7 +184,7 @@
     "fields": {
       "title": "Logistics Lessons from the Korean War",
       "link": "https://example.com/works/korean-war-logistics",
-      "file": "uploads/sample.pdf",
+      "file": "uploads/samples/logistics-lessons-from-the-korean-war.pdf",
       "published_date": "2024-03-15",
       "revised_date": null,
       "is_published": true,
@@ -202,7 +202,7 @@
     "fields": {
       "title": "Telehealth Access for Rural Veterans",
       "link": null,
-      "file": "uploads/sample.pdf",
+      "file": "uploads/samples/telehealth-access-for-rural-veterans.pdf",
       "published_date": null,
       "revised_date": null,
       "is_published": false,
@@ -220,7 +220,7 @@
     "fields": {
       "title": "Resilient Power Systems for Forward Operating Bases",
       "link": "https://example.com/works/fob-power",
-      "file": "uploads/sample.pdf",
+      "file": "uploads/samples/resilient-power-systems-for-forward-operating-bases.pdf",
       "published_date": null,
       "revised_date": null,
       "is_published": false,
@@ -238,7 +238,7 @@
     "fields": {
       "title": "Veteran Health Policy after the Cold War",
       "link": null,
-      "file": "uploads/sample.pdf",
+      "file": "uploads/samples/veteran-health-policy-after-the-cold-war.pdf",
       "published_date": "2025-06-01",
       "revised_date": null,
       "is_published": true,
@@ -256,7 +256,7 @@
     "fields": {
       "title": "Moral Injury and Reintegration",
       "link": null,
-      "file": "uploads/sample.pdf",
+      "file": "uploads/samples/moral-injury-and-reintegration.pdf",
       "published_date": null,
       "revised_date": null,
       "is_published": false,
@@ -274,7 +274,7 @@
     "fields": {
       "title": "Drone Swarm Coordination: A Survey",
       "link": "https://example.com/works/drone-swarms",
-      "file": "uploads/sample.pdf",
+      "file": "uploads/samples/drone-swarm-coordination-a-survey.pdf",
       "published_date": null,
       "revised_date": null,
       "is_published": false,
