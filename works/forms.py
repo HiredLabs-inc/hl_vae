@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Work
+from .models import Review, Work
 
 
 class DateInput(forms.DateInput):
@@ -33,3 +33,9 @@ class WorkForm(forms.ModelForm):
             "publication": "Optional. The journal or outlet that published it.",
             "institution": "Optional. The institution the work is affiliated with.",
         }
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["status"]
