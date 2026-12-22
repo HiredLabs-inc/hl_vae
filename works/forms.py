@@ -38,13 +38,6 @@ class WorkForm(forms.ModelForm):
             "institution": "Optional. The institution the work is affiliated with.",
         }
 
-<<<<<<< HEAD
-
-class ReviewForm(forms.ModelForm):
-    class Meta:
-        model = Review
-        fields = ["status"]
-=======
     def clean_file(self):
         """Accept a new upload only if it's a PDF within the size limit."""
         file = self.cleaned_data["file"]
@@ -59,4 +52,9 @@ class ReviewForm(forms.ModelForm):
         if not file.name.lower().endswith(".pdf") or signature != b"%PDF-":
             raise forms.ValidationError("Upload your work as a PDF file.")
         return file
->>>>>>> develop
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["status"]
