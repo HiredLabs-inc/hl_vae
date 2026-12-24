@@ -44,4 +44,5 @@ urlpatterns = [
         name="submit_a_work_done",
     ),
     path("reviewer/", views.reviewer_view, name="reviewer"),
+    path("in_review/<int:pk>/", views.in_review, name="in_review"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

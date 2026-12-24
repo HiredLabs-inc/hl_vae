@@ -18,5 +18,8 @@ work.file.url: on Cloud Run that signs a link that soon expires.
     {% if work.file and work.link %}
       <p class="work-external"><a href="{{ work.link }}" aria-label="View on external site: {{ work.title }}">View on external site</a></p>
     {% endif %}
+    {% if perms.works.review_work %}
+      <a href="{% url 'in_review' work.pk %}">In Review</a>
+    {% endif %}
   </div>
 </article>

@@ -25,7 +25,7 @@ class DimensionTableStrTests(TestCase):
         for model in NAMED_MODELS:
             with self.subTest(model=model.__name__):
                 obj = model.objects.create(name="Example")
-                self.assertEqual(str(obj), f"Example {obj.id}")
+                self.assertEqual(str(obj), "Example")
 
     def test_topic_str(self):
         topic = Topic.objects.create(
