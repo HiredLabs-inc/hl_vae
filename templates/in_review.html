@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Work In Review</h1>
+    {% if work %}
+      {% include "components/work_card.html" %}
+    {% else %}
+      <div class="home-works-offset home-works-empty"><p>No work found. Mea culpa.</p></div>
+    {% endif %}
+</section>
+<section class="form-page">
+  <h2>Review A Work</h2>
+  <p class="lede">Review a work.</p>
+  {% if work %}
+    <form action="{% url 'in_review' work.pk %}" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "components/form_fields.html" %}
+      <div class="form-actions">
+        <button type="submit review" class="button">Submit work</button>
+        <a href="{% url 'reviewer' %}">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+</section>
+
+{% endblock %}

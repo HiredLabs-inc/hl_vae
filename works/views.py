@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
-from .forms import WorkForm
+from .forms import ReviewForm, WorkForm
 from .models import Work
 
 
@@ -111,4 +111,20 @@ def reviewer_view(request):
 @login_required
 @user_passes_test(is_reviewer)
 def in_review(request, pk):
-    pass
+    work = get_object_or_404(Work, pk=pk)
+    if request.method == "POST":
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.status = form.cleaned_data["status"]
+            work.is_approved = review.status == "Approved"
+            review.work_reviewed = work
+            review.reviewer = request.user.profile
+            review.save()
+            work.save()
+            form.save_m2m()
+            return redirect("reviewer")
+    else:
+        form = ReviewForm()
+
+    return render(request, "in_review.html", {"form": form, "work": work})
