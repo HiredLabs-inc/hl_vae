@@ -1,7 +1,7 @@
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 
-from .models import Work
+from .models import Review, Work
 
 MAX_FILE_MB = 25
 
@@ -52,3 +52,9 @@ class WorkForm(forms.ModelForm):
         if not file.name.lower().endswith(".pdf") or signature != b"%PDF-":
             raise forms.ValidationError("Upload your work as a PDF file.")
         return file
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ["status"]

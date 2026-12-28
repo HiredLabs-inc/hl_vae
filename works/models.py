@@ -10,7 +10,7 @@ class WorkType(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return f"{self.name} {self.id}"
+        return f"{self.name}"
 
 
 class Institution(models.Model):
@@ -20,7 +20,7 @@ class Institution(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return f"{self.name} {self.id}"
+        return f"{self.name}"
 
 
 class Publication(models.Model):
@@ -30,7 +30,7 @@ class Publication(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return f"{self.name} {self.id}"
+        return f"{self.name}"
 
 
 class Subject(models.Model):
@@ -40,7 +40,7 @@ class Subject(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return f"{self.name} {self.id}"
+        return f"{self.name}"
 
 
 class Discipline(models.Model):
@@ -50,7 +50,7 @@ class Discipline(models.Model):
         ordering = ["name"]
 
     def __str__(self):
-        return f"{self.name} {self.id}"
+        return f"{self.name}"
 
 
 class Topic(models.Model):
