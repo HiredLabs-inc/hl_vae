@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="hero">
+<section class="home-works">
   <h1>Work In Review</h1>
-    {% if work %}
-      {% include "components/work_card.html" %}
-    {% else %}
-      <div class="home-works-offset home-works-empty"><p>No work found. Mea culpa.</p></div>
-    {% endif %}
+      {% if work %}
+        {% include "components/work_card.html" %}
+      {% else %}
+        <div class="home-works-offset home-works-empty"><p>No work found. Mea culpa.</p></div>
+      {% endif %}
 </section>
 <section class="form-page">
   <h2>Review A Work</h2>
@@ -17,8 +17,8 @@
       {% csrf_token %}
       {% include "components/form_fields.html" %}
       <div class="form-actions">
-        <button type="submit review" class="button">Submit work</button>
-        <a href="{% url 'reviewer' %}">Cancel</a>
+        <button type="submit review" class="button">Submit Review</button>
+        <a href="{% url 'reviewer' %}" class="button">Cancel</a>
       </div>
     </form>
   {% endif %}
