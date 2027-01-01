@@ -8,18 +8,18 @@ work.file.url: on Cloud Run that signs a link that soon expires.
   <div>
     <div class="avatar" aria-hidden="true">{{ work.author.initials }}</div>
     <p class="work-author">{{ work.author.user.get_full_name|default:"Author not named" }}</p>
-    {% if work.institution %}<p class="work-institution">{{ work.institution.name }}</p>{% endif %}
   </div>
   <div class="work-details">
     <h3>{% if work.file %}<a href="{% url 'work_file' work.pk %}">{{ work.title }}</a>{% elif work.link %}<a href="{{ work.link }}">{{ work.title }}</a>{% else %}{{ work.title }}{% endif %}</h3>
     {% if work.work_type or work.published_date %}
       <p class="work-meta">{{ work.work_type.name }}{% if work.work_type and work.published_date %}, {% endif %}{{ work.published_date|date:"F Y" }}</p>
     {% endif %}
+    {% if work.institution %}<p class="work-institution">{{ work.institution.name }}</p>{% endif %}
     {% if work.file and work.link %}
       <p class="work-external"><a href="{{ work.link }}" aria-label="View on external site: {{ work.title }}">View on external site</a></p>
     {% endif %}
     {% if perms.works.review_work %}
-      <a href="{% url 'in_review' work.pk %}">In Review</a>
+      <a href="{% url 'in_review' work.pk %}" class="button">Review</a>
     {% endif %}
   </div>
 </article>
